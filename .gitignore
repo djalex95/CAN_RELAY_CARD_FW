@@ -1,0 +1,7 @@
+# Build-Ausgaben
+/build/
+build-*/
+*.log
+__pycache__/
+*.pyc
+*.code-workspace

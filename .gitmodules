@@ -1,0 +1,3 @@
+[submodule "lib/NMEA2000-STM32"]
+	path = lib/NMEA2000-STM32
+	url = https://github.com/djalex95/NMEA2000-STM32.git
