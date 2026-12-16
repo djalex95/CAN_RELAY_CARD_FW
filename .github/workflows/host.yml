@@ -1,0 +1,16 @@
+name: Relay host tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git clone https://github.com/djalex95/NMEA2000-STM32.git lib/NMEA2000-STM32
+          git -C lib/NMEA2000-STM32 checkout --detach "$(cat tools/ci/nmea2000.ref)"
+          test "$(git rev-parse HEAD:lib/NMEA2000-STM32)" = "$(git -C lib/NMEA2000-STM32 rev-parse HEAD)"
+      - run: cmake -S tests -B build/host -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build/host
+      - run: ctest --test-dir build/host --output-on-failure

@@ -1,0 +1,399 @@
+{
+  "disclaimer": "Do not modify this file as it is used by STM32CubeMX2 to determine what and how to update your project with new configuration",
+  "version": "1.0.0",
+  "timestamp": "2026-12-16T18:29:26.679Z",
+  "files": [
+    {
+      "fileGroup": "project_file",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "b1c8c2989e18ceb9f7c09ed7233d78b92f8ab6b6dfd3236e6f63af007ef11ee5"
+      },
+      "file": "CMakeLists.txt"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "c6dde3e6b430c9889a29fdb05384d2ab97cd16a553b5144c672e67700c6ee842"
+      },
+      "file": "CMakePresets.json"
+    },
+    {
+      "fileGroup": "user_code",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "5cb6ac766dc2a71be2e094b6e92b77158d382db62b03f852ba2ce751630b6cb9"
+      },
+      "file": "main.c"
+    },
+    {
+      "fileGroup": "user_code",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "36b0951f773375f65a05aae8a8e24187e8ccae7ce6a053539612f1c012f2dcc9"
+      },
+      "file": "main.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "e203e2eaa6378cb806d05b2be401220b999840db643ceee643f14bf0546770d7"
+      },
+      "file": "cmake/components.cmake"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "9e5f7d5023b1d76dda603cce97f139952de175e30523838b3ba9b0534de91591"
+      },
+      "file": "cmake/files.cmake"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "9098f50cd2aec9591fd99c99637f091551b902acfb38d9b2cf14fa5936d322cc"
+      },
+      "file": "cmake/flags.cmake"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "4dd88fc36774ef644dd867b2363cd1f8e52e8e0320c67c1deef0c3bb0bd2eb24"
+      },
+      "file": "cmake/GCC.14.3.1.cmake"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "ad96526e92f896e6b1b873f0d46497fec75f82a85c3d0fe78bb5f6e8b126aa81"
+      },
+      "file": "cmake/target.cmake"
+    },
+    {
+      "fileGroup": "project_file",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "4339511c653fa6f96a6f491a1ac5805387852315dfc39b47340be50660bdc60f"
+      },
+      "file": "generated/hal/CMakeLists.txt"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "68227643c1a329782fa8b0f287daa440b728e07552025ac04fcd485dd33876c7"
+      },
+      "file": "generated/hal/mx_adc1.c"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "3c69f137aa2f03276f2d9401594b2dd685a12cbd7e6344bf8c8d9a14692f42a8"
+      },
+      "file": "generated/hal/mx_adc1.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "e24766094e4c4c2386e0cc67cd9c23ca897ee6f576fabae43dd21bb6b6da9c42"
+      },
+      "file": "generated/hal/mx_cortex_debug.c"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "aac9e566c72b118895b1b1d753fbdbe4a49b927807ca07b30c24952c2ade1ba1"
+      },
+      "file": "generated/hal/mx_cortex_debug.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "0c07caf6db5dc6a3f804e3c0cf1e491cc3045440e5a8eb7eb9d5b9d2ae67b8ab"
+      },
+      "file": "generated/hal/mx_cortex_mpu.c"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "65d162d868eea137adfae7e63527378e3f900c72b2f654b6510eb9396dea6807"
+      },
+      "file": "generated/hal/mx_cortex_mpu.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "e61fc95fa6e5f34f1cd107affbb9b2b5a1c51807dbc9fa05e9c2d77017ae8dd0"
+      },
+      "file": "generated/hal/mx_cortex_nvic.c"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "a3996ff55da85400c43af0456f059f667411944890fbeafd3f3be6e46fdf4177"
+      },
+      "file": "generated/hal/mx_cortex_nvic.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "2b1985fcb767187ef1ef4646c1ceb1841db19ab6d54841c910e6244653bc1d04"
+      },
+      "file": "generated/hal/mx_def.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "5f08b3152cfea4eb5cdefde4f0c717c8dd4947d4382d3c5e8ebcc3e2cb7faa7d"
+      },
+      "file": "generated/hal/mx_fdcan1.c"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "3c889a2359f2964fc0df97181ceded9bdcedffff159b0c83f9a43671dee81b7f"
+      },
+      "file": "generated/hal/mx_fdcan1.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "f12daa78338c74686f8e0268866544acb92cfbdd2d7087ea00ecee0ac75003aa"
+      },
+      "file": "generated/hal/mx_gpio_default.c"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "91f3ef289469e4e6f6d5b5c5f163e91cd4304ffbe76f4ec470edd12e0f777672"
+      },
+      "file": "generated/hal/mx_gpio_default.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "2d9f15a8f80a4fc7c23a76910be0cc42462b4a5da14276194fb4898768b42660"
+      },
+      "file": "generated/hal/mx_hal_def.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "ad88e51a8794e4d638d3bae8d2377213a00c2b6d050e02d82967dfeffb2d8061"
+      },
+      "file": "generated/hal/mx_i2c1.c"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "9382f0d30c1c1a3c54d29a3c5abe2baf8c3905454b7c0f51b7e090a05fc97234"
+      },
+      "file": "generated/hal/mx_i2c1.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "fa33c80eec1f4f5c7d9838536b2c08ab5e7efa271546853178106e84128c6922"
+      },
+      "file": "generated/hal/mx_icache.c"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "7f48d50e1012f5314960435efd87b0512dab6373c65ba2936a4fe99b8303f029"
+      },
+      "file": "generated/hal/mx_icache.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "9373c005fcd5c8c8a5bed2e2ba2ae791752135088271a9953dbfdbc4f14920e3"
+      },
+      "file": "generated/hal/mx_rcc.c"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "32875f5dd444e62d2194432736c134d6ac81a28eae921b3be53081e0443586c9"
+      },
+      "file": "generated/hal/mx_rcc.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "c16d1d625a67401bbb77f0fcad77cae560c05a104073909f3b30af6c98f727aa"
+      },
+      "file": "generated/hal/mx_stm32c5xx_hal_drivers_license.md"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "a487a3b4416036e942a276538804121bbd7fa514f718e96c17e0de118a492cf3"
+      },
+      "file": "generated/hal/mx_system.c"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "f43ae2066645f0e4b27feea7b7a59cd416cf85887e7b66fb52b619801f2bcd70"
+      },
+      "file": "generated/hal/mx_system.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "d6571416800ed7a56317519ae51d9091ead5f6f7edb8eea69a39c793b05cefc4"
+      },
+      "file": "generated/hal/mx_usart2.c"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "41278c9e177e95ae962fc6bc11fa0a249df8c9b3085f92824abb57c15c3f8e4e"
+      },
+      "file": "generated/hal/mx_usart2.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "3bf572e1a8bbff0e1aac8e29ff138b64eafdd56dc4d0fe1f42ce28bd4ff89d3f"
+      },
+      "file": "generated/hal/Pre_Include_Global.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "9e351bfb2243926146187c7a496f01f2f281d94e45f20cf903eaf32d7e02d1df"
+      },
+      "file": "generated/hal/stm32c5xx_hal_conf.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "6072e18fb87dea99f0886e56574c761f8b11591bbd78a87d0cbe0fc8a2dabfe7"
+      },
+      "file": "generated/hal/stm32_external_env.h"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "cb690f287ad7f4f2d4335bf64148e6330f58b01f00611fd8ed352c44dcc3f963"
+      },
+      "file": "generated/hal/STM32_HAL_Driver_codegen.cmake"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "0e04ce20aa68a48065ab8ffa973da68edea0fb3e5cd9bf40cd55335cdc4ddcbf"
+      },
+      "file": "generated/hal/STM32_HAL_Driver_codegen.gpdsc"
+    },
+    {
+      "fileGroup": "project_file",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "98fa5a267933e124c4a494f79e4a7cecedb00010510852ca35b037d42a5d8432"
+      },
+      "file": "generated/utilities/CMakeLists.txt"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "4c55823755465daec4e30d95b3d02d2c3141b5cb262ca89583f4029d0e2db636"
+      },
+      "file": "generated/utilities/mx_syscalls_license.md"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "14d0a664fb7120086aa988f3697e8af0e2128f191410e690154ce39e1088dd29"
+      },
+      "file": "generated/utilities/STMicroelectronics.syscalls.cmake"
+    },
+    {
+      "fileGroup": "generated",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "74785b5265d56d00848851520e57772ee600b469c68e9042ea45036591f281f0"
+      },
+      "file": "generated/utilities/STMicroelectronics.syscalls.gpdsc"
+    },
+    {
+      "fileGroup": "RTE",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "4e14ba8ed11a426ba1f70999f469ca549ef100434564c04651f53c02f00403de"
+      },
+      "file": "user_modifiable/_release_GCC_STM32C552CET6/Pre_Include_Global.h"
+    },
+    {
+      "fileGroup": "RTE",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "896bce98d810d4fad5343d26cae408624faab89d4dcd4f30ec6ebc8b4af77106"
+      },
+      "file": "user_modifiable/_release_GCC_STM32C552CET6/RTE_Components.h"
+    },
+    {
+      "fileGroup": "RTE",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "5c4ee77a6f18f5d086d272504e805cc8e36e09b7bb94281dc0f42356203b8dd8"
+      },
+      "file": "user_modifiable/Device/STM32C552CET6/startup_stm32c552xx.c"
+    },
+    {
+      "fileGroup": "RTE",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "a2414bbc16ba82f03b16ac82dbdafa4b954a092b97ff7388ebb3575d03b3fbc9"
+      },
+      "file": "user_modifiable/Device/STM32C552CET6/stm32c552xe_flash.ld"
+    },
+    {
+      "fileGroup": "RTE",
+      "checksum": {
+        "algo": "sha256",
+        "digest": "15239b873949523e381bc18e7d92952a027ddef7e13926272ffbb9b8383d382d"
+      },
+      "file": "user_modifiable/Device/STM32C552CET6/system_stm32c5xx.c"
+    }
+  ]
+}

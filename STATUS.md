@@ -1,33 +1,28 @@
-# Arbeitsstand CAN-Relaiskarte – Firmware
+# Arbeitsstand CAN-Relaiskarte · Firmware 0.1.0
 
-Stand: 10.12.2026. Hinweise zum Klonen und zur Bibliothek in der `README.md`.
+Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Release. Die Geräteabnahme steht aus. [Bedienung, Build und Recovery](README.md) · [GitHub-Release](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.0)
 
-## Git
+## Umsetzung
 
-- `main` = `691e129` („Submodule NMEA2000-STM32 und CI-Referenz auf v0.2.0 (24b249d)“), gepusht; keine offenen Änderungen.
-- Submodule `lib/NMEA2000-STM32` auf `24b249d` (Tag v0.2.0), Ref in `tools/ci/nmea2000.ref` gleich.
+- [x] Ausgangspunkt df63190, Branch feature/relay-0.1.0. Hardwarestand f05033a. Vorlage CAN LED-Dimmer d291fc8 für A/B-Speicher, Bootloader und Updatewerkzeug. NMEA2000-STM32 als Submodul und in tools/ci/nmea2000.ref auf df43632a74efa7e46b3ad826c097bfc5a4954ad5 festgelegt. Kein Bibliotheks-Fork und keine Änderung am Dimmer.
+- [x] CubeMX2 mit HAL2, 8-MHz-HSE und 144 MHz Systemtakt. Gegenüber dem Entwurf 250 statt 500 kbit/s. GPIO- und HSE-Korrekturen in generated/hal/mx_gpio_default.c und mx_rcc.c manuell ergänzt. Relais PB12 bis PB15 aktiv High. BTN1 bis BTN4 an PA8, PA9, PB2, PB10 aktiv Low. 30 ms Entprellung. Pro Druck einmal umschalten. BTN4 beim Reset reserviert für Recovery.
+- [x] Heartbeat PA7, Fehler PA6 bei fehlender CAN-Bereitschaft oder Speicherfehler. FDCAN1 PA11/PA12, Standby PA10. Bus-off löst eine Neuinitialisierung mit einer Sekunde Wartezeit aus. Der Schaltzustand bleibt bestehen. Taster funktionieren lokal. Keine Bluetooth-, Dimm- oder PWM-Funktion.
+- [x] NMEA-Gerät mit vier binären Kanälen, Produkt 2002, bevorzugter Adresse 41, Bank 1 und LEN 1. Hersteller 2042 und aus der UID abgeleitete 21-Bit-Nummer wie beim Dimmer für Tests. Keine garantierte Eindeutigkeit. PGN 127502, 127501, 127500 sowie Adressverwaltung und Heartbeat über die gemeinsame Bibliothek.
+- [x] M24C04 an PB6/PB7, 100 kHz und Basisadresse 0x50. Zwei 256-Byte-Slots mit CRC und Commit-Marker. Leseabschnitte maximal 128 Byte wegen 20-ms-HAL-Timeout. NMEA-Einstellungen nach zehn Sekunden Ruhe. Startoption für alle Kanäle wie beim Dimmer über PGN 126720, Schema 1, Op 10/11. 1 bedeutet Aus, 0 bedeutet letzter Wert. Standard Aus. Letzte Zustände nach zwei Sekunden Ruhe. Bei ungültigem Speicher startet die Karte aus. Speicherfehler sperren weitere Schreibversuche bis zum Reset.
+- [x] Bootloader 0.1.0 ab 0x08000000, UID-Datensatz ab 0x0800FFE0, Manifest ab 0x08010000, App 0.1.0 ab 0x08012000. Bootloader und App verwenden dieselbe Seriennummer. CAN-Schema 2 über PGN 61184 und 126720, Hardwarefeld 2, Produkt 0x524C0021. CRC32, Blockprüfung, Wiederholung, Commit zuletzt. Kein Dual-Image-Rollback. Nach abgebrochenem Löschen oder Schreiben kann ein erneutes Update nötig sein.
+- [x] Lokale Produktionsstation 1.7.0 im separaten Projekt Campertronic-Production, Branch feature/relay-021. Vorlage enthält Bootloader und App. Die Station prüft Paket und Chip, bindet das Image an die UID, schreibt per SWD und prüft Rücklesen, VTOR und Hauptschleife. OTP bleibt leer. Die Station ist nicht Teil des öffentlichen Releases.
 
-## Inhalt
+## Nachweise und Grenzen
 
-- Bisher nur Grundgerüst: `can_relay_card.ioc2` (STM32C5), Submodule, CI-Referenz. Noch kein Anwendungscode, keine CMake-Einbindung, keine Tests.
-- Hardware: `../can_relay_card` (STM32C552CET6, 4 Relais, VE.Can).
+- [x] STM32-Release für App und Bootloader gebaut. Acht lokale CTest-Prüfungen einschließlich Taster, CAN, EEPROM, Zeitüberlauf, falscher Images, Stromausfall im Flashmodell, Protokoll und Python-Updater. Das erzeugte Produktionsmanifest wurde zusätzlich vom C-Bootvalidator akzeptiert. Das echte Update-Image lief im CAN-Simulator von ENTER bis zur Versionsabfrage. Der Simulator führt die ARM-Binärdatei nicht aus.
+- [x] 60 lokale Tests der Produktionsstation einschließlich simuliertem SWD, Paketprüfung, UID-Abweichung und blockierter Hauptschleife.
+- [ ] Am Gerät GPIO-Startpegel, Quarz, Bus-Timing, EEPROM und Bootloader-Sprung messen. Während synchroner EEPROM-Schreibvorgänge pausiert die Hauptschleife. Empfangsverluste bei Buslast prüfen. Keine Freigabe für Betrieb mit Last. VIN-Messung, UART-Konsole und eigene Cerbo-Oberfläche sind kein Bestandteil dieses Teststands.
 
-## Anforderungen
+## Ersttest ohne angeschlossene Lasten
 
-Bisher bekannte Vorgaben (aus Hardware-README und Abstimmung). Ein ausführliches Anforderungsdokument wie beim Dimmer gibt es noch nicht; Detailverhalten siehe Ende dieses Abschnitts.
-
-- Vier Relais (5-V-Spule) mit je einer Status-LED, einzeln schaltbar über CAN und über vier Taster am STM32.
-- CAN: VE.Can / NMEA2000 über `djalex95/NMEA2000-STM32` (Submodule), Schaltbank-Profil (PGN 127501/127502).
-- Persistenz über das EEPROM M24C04.
-- Heartbeat-LED (LED_HB).
-- Einsatz im 12-V-Bordnetz, Betrieb bis −20 °C.
-- Debugzugang über Tag-Connect (J6).
-- Bootloader ggf. analog zum Dimmer (noch nicht entschieden).
-
-Noch nicht festgelegt: Tasterbedienung (Toggle, Doppeldruck, Halten), Zustand nach Versorgungsausfall, Verhalten bei CAN-Ausfall, Bootloader ja/nein und Update-Weg.
-
-## Offene Punkte
-
-1. CubeMX2-Export erzeugen und CMake-Einbindung der Bibliothek anlegen (Vorlage: LED_DIMMER_FW, `firmware.cmake`).
-2. Anwendung: Relaissteuerung über Switch-Bank-Profil, Taster/LEDs, Persistenz (M24C04), ggf. Bootloader analog zum Dimmer.
-3. Hosttests und CI aufsetzen.
+1. [ ] ST-LINK mit NRST, Profil 2002 / 0.21, alle Taster frei. Flash- und Startprüfung protokollieren. Nach Kaltstart müssen alle Kanäle aus sein.
+2. [ ] Taster einzeln kurz und lang betätigen. Pro Druck genau ein Wechsel. Kanal-LED und Kontakt separat prüfen.
+3. [ ] Auf isoliertem Bus Adresse und Produkt mit can_update.py info prüfen. PGN 127502 mit 01 FD FF FF FF FF FF FF schaltet nur Kanal 1 ein, 01 FC FF FF FF FF FF FF wieder aus. PGN 127501 und lokale Bedienung gegentesten.
+4. [ ] CAN trennen, Schaltzustand prüfen, lokal umschalten und wieder verbinden. Adresskonflikt und Wiederanmeldung prüfen.
+5. [ ] startup last setzen, Kanäle 1 und 3 einschalten, drei Sekunden warten, Versorgung neu starten. Anschließend startup off setzen und Neustart wiederholen. EEPROM-Fehler und Unterbrechung beim Speichern prüfen.
+6. [ ] CAN-Update mit dem Release-Image durchführen. Übertragung im zweiten Lauf unterbrechen, mit BTN4 neu starten und das Image erneut senden. Prüfen, dass alle Ausgänge im Bootloader aus bleiben. Danach Version, Startoption und Taster nochmals prüfen.

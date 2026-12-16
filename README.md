@@ -1,39 +1,53 @@
-# CAN-Relaiskarte – Firmware
+# CAN Relay 2002 · Rev. 0.21
 
-Firmware für die 4-Kanal-CAN-Relaiskarte (STM32C5, NMEA2000/VE.Can).
-Hardware: `../can_relay_card`.
+Test-Firmware 0.1.0 für die vier Relais des STM32C552CET6 mit 8-MHz-Quarz. App und CAN-Bootloader verwenden dieselbe NMEA2000-STM32-Bibliothek wie der CAN LED-Dimmer. Bluetooth ist nicht enthalten. [Arbeitsstand und Prüfplan](STATUS.md).
 
-## Klonen
+## Erstprogrammierung
 
-```
-git clone --recursive <repo-url>
-# oder nachträglich:
+1. Die Karte ohne angeschlossene Lasten testen. Den Aufdruck **2002 / 0.21** prüfen. ST-LINK mit NRST an J6 anschließen. BTN4 loslassen.
+2. Das lokale ZIP **Campertronic Produktion 1.7.0** vollständig entpacken. In der Station **CAN-Relaiskarte · 0.21** wählen und **Programmieren** starten. Beim leeren Chip die Revision vom Aufdruck eingeben.
+3. Rücklesen und Startprüfung abwarten. Die grüne Heartbeat-LED wechselt alle 500 ms. Zuerst Taster und Kanal-LEDs prüfen.
+
+Die BIN im Release ist eine **ungebundene Stationsvorlage**. Nur die Station ergänzt die UID und Prüfsumme des Bootloaders. Direktes Schreiben der BIN mit CubeProgrammer führt zu einem Startstopp. Die Station enthält bereits die passende BIN. Das Stationspaket wird separat lokal bereitgestellt. Die LDIMG enthält nur die App und ist für CAN-Updates bestimmt.
+
+## CAN und Startverhalten
+
+Klassisches CAN mit 29-Bit-IDs und 250 kbit/s. Testadresse 41, Schaltbank 1, vier binäre Kanäle. Die Adresse kann sich bei einem Konflikt ändern. PGN 127502 schaltet, 127501 meldet den Sollzustand der Relais und 127500 die einzelnen Kanäle. Es gibt keine Rückmeldung der mechanischen Kontakte. Auf einem isolierten Prüfbus mit eindeutig zugeordneter Bank testen. Weitere Geräte mit derselben Bank können auf denselben Befehl reagieren.
+
+Für Windows mit PCAN-USB, installiertem PEAK-Treiber und Python im Ordner der Release-Dateien ausführen.
+
+~~~powershell
+python -m pip install python-can
+python can_update.py info
+python can_update.py startup get
+python can_update.py startup last
+python can_update.py startup off
+~~~
+
+Die letzten beiden Befehle sind Alternativen. Standard ist **off**. **last** speichert alle vier Zustände gemeinsam nach zwei Sekunden ohne weitere Änderung. Vor dem Abschalten mindestens drei Sekunden warten. Ein früherer Stromausfall kann den vorherigen gespeicherten Stand zurückbringen. Bei **off** starten die Relais aus. Das Ändern der Option schaltet keine Ausgänge. Bei mehreren Geräten die Adresse vor dem Unterbefehl angeben, beispielsweise mit **--address 41**. Auf Linux mit SocketCAN die Optionen **--interface socketcan-raw --channel can0** verwenden.
+
+## CAN-Update
+
+~~~powershell
+python can_update.py info
+python can_update.py flash CAN_Relay_2002_rev021_v0.1.0.ldimg
+python can_update.py info
+~~~
+
+Beim Update fallen alle Relais ab. Nach dem Neustart gilt wieder die gespeicherte Startoption. Vor dem Test gegebenenfalls **startup off** setzen. Das Werkzeug prüft Hardwarekennung, Produkt, Länge und CRC. Es sendet ENTER, BEGIN, Datenblöcke bis 128 Byte, FINISH und BOOT. Die Abschlussprüfung liest die laufende App-Version. Die CRC erkennt Übertragungsfehler. Es gibt keine kryptografische Authentifizierung. Nur auf einem vertrauenswürdigen Prüfbus aktualisieren.
+
+Für den manuellen Bootloader **BTN4 beim Reset gedrückt halten**, beim Doppelblinken loslassen. Ohne gültige App wartet der Bootloader auf ein neues Image. Bei gültiger App startet er nach 30 Sekunden ohne Updatekommando. Während der Übertragung blinkt die LED schnell. Nach einem Abbruch das komplette Image erneut übertragen. Der Bootloader selbst wird nur über SWD ersetzt.
+
+## Bauen und prüfen
+
+~~~powershell
+git clone --recursive https://github.com/djalex95/CAN_RELAY_CARD_FW.git
+cd CAN_RELAY_CARD_FW
+git checkout v0.1.0
 git submodule update --init
-```
+./tools/build.ps1
+~~~
 
-## NMEA2000-Bibliothek
+Getestet mit CMake 4.3, Ninja, Visual Studio Build Tools 2026, Python 3.14 und GNU Tools for STM32 15.3.1+st.1 unter Windows. Cube-Packs unter %LOCALAPPDATA%/stm32cube/packs mit CMSIS 6.4.0, STM32C5 DFP und HAL 2.2.0 sowie syscalls 2.0.2. Der Build prüft den Bibliotheks-Commit, baut beide Images, führt die Hosttests aus und überträgt das erzeugte Image im Simulator. Die Ausgaben liegen in build/v0.1.0. Die ELF-Dateien sind für lokales Debugging.
 
-`lib/NMEA2000-STM32` ist ein Git-Submodule von
-https://github.com/djalex95/NMEA2000-STM32 und auf einen festen Commit gepinnt
-(siehe auch `tools/ci/nmea2000.ref`).
-
-Bibliothek aktualisieren:
-
-```
-cd lib/NMEA2000-STM32
-git fetch
-git checkout <tag-oder-commit>
-cd ../..
-git add lib/NMEA2000-STM32
-# tools/ci/nmea2000.ref auf denselben Commit setzen
-git commit -m "NMEA2000-STM32 auf <version> aktualisiert"
-```
-
-Änderungen an der Bibliothek selbst werden im Bibliotheks-Repo committet und
-gepusht, nicht in diesem Repo.
-
-In CMake später z. B.:
-
-```cmake
-set(N2K_DIR "${CMAKE_CURRENT_LIST_DIR}/lib/NMEA2000-STM32" CACHE PATH "NMEA2000-Bibliothek")
-```
+Die eingecheckten Quellen sind maßgeblich. Den CubeMX2-Export zunächst separat erstellen. Ein ungeprüfter Neu-Export überschreibt insbesondere HSE-Auswahl, GPIO-Ausgänge, Linkerlayout, Stackgröße und CMake-Erweiterungen.
