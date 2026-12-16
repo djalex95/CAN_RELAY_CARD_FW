@@ -421,7 +421,7 @@
     },
     {
       "id": "PSI_Clock_Mux",
-      "value": "HSI_DIV_18_inputid",
+      "value": "HSE_inputid",
       "isLocked": false,
       "outFrequency": 8000000
     },
@@ -606,7 +606,8 @@
       "CMake": {
         "outputPath": ".",
         "toolchain": "GCC",
-        "buildProfile": "Debug",
+        "buildTarget": ".release_GCC+STM32C552CET6",
+        "buildProfile": "Release",
         "exportSource": "reuse-local-with-external-refs",
         "removeBoard": false
       }
@@ -1170,10 +1171,9 @@
           "port": "B"
         },
         "signal": {
-          "instance": "TIM8",
-          "name": "TIM8_CH3",
-          "type": "alternate",
-          "alternateFunctionId": "AF2"
+          "instance": "GPIOB",
+          "name": "GPIO",
+          "type": "user_gpio"
         },
         "pinned": true
       },
@@ -1190,10 +1190,9 @@
           "port": "B"
         },
         "signal": {
-          "instance": "TIM8",
-          "name": "TIM8_CH2",
-          "type": "alternate",
-          "alternateFunctionId": "AF2"
+          "instance": "GPIOB",
+          "name": "GPIO",
+          "type": "user_gpio"
         },
         "pinned": true
       },
@@ -1210,10 +1209,9 @@
           "port": "B"
         },
         "signal": {
-          "instance": "TIM12",
-          "name": "TIM12_CH1",
-          "type": "alternate",
-          "alternateFunctionId": "AF2"
+          "instance": "GPIOB",
+          "name": "GPIO",
+          "type": "user_gpio"
         },
         "pinned": true
       },
@@ -1230,10 +1228,9 @@
           "port": "B"
         },
         "signal": {
-          "instance": "TIM12",
-          "name": "TIM12_CH2",
-          "type": "alternate",
-          "alternateFunctionId": "AF2"
+          "instance": "GPIOB",
+          "name": "GPIO",
+          "type": "user_gpio"
         },
         "pinned": true
       }
@@ -1687,6 +1684,52 @@
           "ioType": "I/O",
           "ioStructure": "FT",
           "index": 10,
+          "port": "B"
+        },
+        {
+          "name": "PB12",
+          "position": "25",
+          "type": "gpio",
+          "powerSource": "VDD",
+          "ioStructureOptions": [
+            "f"
+          ],
+          "ioType": "I/O",
+          "ioStructure": "FT",
+          "index": 12,
+          "port": "B"
+        },
+        {
+          "name": "PB13",
+          "position": "26",
+          "type": "gpio",
+          "powerSource": "VDD",
+          "ioStructureOptions": [],
+          "ioType": "I/O",
+          "ioStructure": "FT",
+          "index": 13,
+          "port": "B"
+        },
+        {
+          "name": "PB14",
+          "position": "27",
+          "type": "gpio",
+          "powerSource": "VDD",
+          "ioStructureOptions": [],
+          "ioType": "I/O",
+          "ioStructure": "FT",
+          "index": 14,
+          "port": "B"
+        },
+        {
+          "name": "PB15",
+          "position": "28",
+          "type": "gpio",
+          "powerSource": "VDD",
+          "ioStructureOptions": [],
+          "ioType": "I/O",
+          "ioStructure": "FT",
+          "index": 15,
           "port": "B"
         }
       ]
@@ -3148,18 +3191,26 @@ solution:
                   "label_name": [],
                   "_foreignKey": "PA6",
                   "basic": {
-                    "mode": "INPUT",
+                    "mode": "OUTPUT",
                     "pull": "NO",
-                    "enable_exti": false
+                    "enable_exti": false,
+                    "output_active_state": "SET",
+                    "output_init_state": "RESET",
+                    "output_type": "PUSHPULL",
+                    "speed": "LOW"
                   }
                 },
                 {
                   "label_name": [],
                   "_foreignKey": "PA7",
                   "basic": {
-                    "mode": "INPUT",
+                    "mode": "OUTPUT",
                     "pull": "NO",
-                    "enable_exti": false
+                    "enable_exti": false,
+                    "output_active_state": "SET",
+                    "output_init_state": "RESET",
+                    "output_type": "PUSHPULL",
+                    "speed": "LOW"
                   }
                 },
                 {
@@ -3184,9 +3235,13 @@ solution:
                   "label_name": [],
                   "_foreignKey": "PA10",
                   "basic": {
-                    "mode": "INPUT",
+                    "mode": "OUTPUT",
                     "pull": "NO",
-                    "enable_exti": false
+                    "enable_exti": false,
+                    "output_active_state": "SET",
+                    "output_init_state": "SET",
+                    "output_type": "PUSHPULL",
+                    "speed": "LOW"
                   }
                 },
                 {
@@ -3205,6 +3260,58 @@ solution:
                     "mode": "INPUT",
                     "pull": "NO",
                     "enable_exti": false
+                  }
+                },
+                {
+                  "label_name": [],
+                  "_foreignKey": "PB12",
+                  "basic": {
+                    "mode": "OUTPUT",
+                    "pull": "NO",
+                    "enable_exti": false,
+                    "output_active_state": "SET",
+                    "output_init_state": "RESET",
+                    "output_type": "PUSHPULL",
+                    "speed": "LOW"
+                  }
+                },
+                {
+                  "label_name": [],
+                  "_foreignKey": "PB13",
+                  "basic": {
+                    "mode": "OUTPUT",
+                    "pull": "NO",
+                    "enable_exti": false,
+                    "output_active_state": "SET",
+                    "output_init_state": "RESET",
+                    "output_type": "PUSHPULL",
+                    "speed": "LOW"
+                  }
+                },
+                {
+                  "label_name": [],
+                  "_foreignKey": "PB14",
+                  "basic": {
+                    "mode": "OUTPUT",
+                    "pull": "NO",
+                    "enable_exti": false,
+                    "output_active_state": "SET",
+                    "output_init_state": "RESET",
+                    "output_type": "PUSHPULL",
+                    "speed": "LOW"
+                  }
+                },
+                {
+                  "label_name": [],
+                  "_foreignKey": "PB15",
+                  "basic": {
+                    "mode": "OUTPUT",
+                    "pull": "NO",
+                    "enable_exti": false,
+                    "output_active_state": "SET",
+                    "output_init_state": "RESET",
+                    "output_type": "PUSHPULL",
+                    "speed": "LOW"
                   }
                 }
               ]

@@ -50,4 +50,24 @@ git submodule update --init
 
 Getestet mit CMake 4.3, Ninja, Visual Studio Build Tools 2026, Python 3.14 und GNU Tools for STM32 15.3.1+st.1 unter Windows. Cube-Packs unter %LOCALAPPDATA%/stm32cube/packs mit CMSIS 6.4.0, STM32C5 DFP und HAL 2.2.0 sowie syscalls 2.0.2. Der Build prüft den Bibliotheks-Commit, baut beide Images, führt die Hosttests aus und überträgt das erzeugte Image im Simulator. Die Ausgaben liegen in build/v0.1.0. Die ELF-Dateien sind für lokales Debugging.
 
-Die eingecheckten Quellen sind maßgeblich. Den CubeMX2-Export zunächst separat erstellen. Ein ungeprüfter Neu-Export überschreibt insbesondere HSE-Auswahl, GPIO-Ausgänge, Linkerlayout, Stackgröße und CMake-Erweiterungen.
+## CubeMX2 neu generieren
+
+Im Firmwareordner mit installierter Cube-CLI und gespeichertem can_relay_card.ioc2 ausführen.
+
+~~~powershell
+python tools/cube_generate.py
+~~~
+
+Das Skript exportiert zweimal in getrennte temporäre Verzeichnisse unter build. Es vergleicht die Exportdateien byteweise, ausgenommen die vom Generator veränderte IOC-Kopie und die Exporthistorie. Es prüft die Pinbelegung, Startpegel, HSE und CAN-Timing. Anschließend vergleicht es die C- und Headerdateien aus generated/hal mit dem Arbeitsstand. Unterschiedliche Zeilenenden sind zulässig.
+
+Nach einer beabsichtigten Änderung die gemeldeten HAL-Dateien prüfen und übernehmen.
+
+~~~powershell
+python tools/cube_generate.py --apply
+git diff -- generated/hal
+./tools/build.ps1
+~~~
+
+Vor dem Übernehmen eigene Änderungen an generierten Dateien sichern. Bei geänderter Dateiliste ist eine manuelle Prüfung der Build-Integration nötig. Kein direkter Export mit --force in das Repository. Das Skript schützt main.c, CMake, Bootloader und das Linkerskript mit App-Start 0x08012000 und 16 KiB Stack, indem es nur HAL-Quellen übernimmt.
+
+Die Produktionsstation 1.7.0 enthält das veröffentlichte Image von v0.1.0. Der neue GPIO-Export erzeugt eine andere App-Prüfsumme. Für einen künftigen Release müssen Versionskennung, Paket und Prüfsummen gemeinsam aktualisiert werden.

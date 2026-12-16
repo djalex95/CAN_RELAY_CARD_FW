@@ -2,7 +2,15 @@
 
 Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Release. Die Geräteabnahme steht aus. [Bedienung, Build und Recovery](README.md) · [GitHub-Release](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.0)
 
-## Umsetzung
+## CubeMX2 nach v0.1.0 · 16.12.2026
+
+- [x] Branch feature/relay-cubemx2. Die IOC2 legt den Release-Build für STM32C552CET6 fest. PB12 bis PB15 sind GPIO-Ausgänge mit Startpegel Low. Die Timerbelegung TIM8/TIM12 entfällt. PA6 und PA7 starten Low, PA10 High. Die Taster bleiben Eingänge ohne internen Pull.
+- [x] PSI nutzt HSE mit 8 MHz als Referenz für 144 MHz. CubeMX2 erzeugt mx_rcc.c identisch zum bisherigen manuell korrigierten Stand. GPIO-Quellen direkt aus dem Export übernommen. Keine Nachbearbeitung an GPIO oder Takt nötig.
+- [x] Zwei unabhängige Exporte mit identischem Code. Die IOC-Kopien enthalten lokale Exportpfade und die Exporthistorie einen Zeitstempel. [Regenerierung](README.md#cubemx2-neu-generieren) über tools/cube_generate.py. App-Einstieg, Bootloader, CMake und Linkerlayout bleiben projektspezifisch.
+- [x] Separater Build mit neuer GPIO-Initialisierung, CTest 8/8, C-Bootvalidator und simulierter CAN-Transfer erfolgreich. Bootloader bytegleich. App 23.264 statt 23.256 Byte. Die Entwicklungsimages tragen noch die Versionsnummer 0.1.0 und haben andere Prüfsummen als der veröffentlichte Stand. Tag, Release-Dateien und Produktionsstation 1.7.0 bleiben unverändert.
+- [ ] GPIO-Startpegel und CAN-Timing auf der realen Karte prüfen.
+
+## Umsetzung im Release v0.1.0
 
 - [x] Ausgangspunkt df63190, Branch feature/relay-0.1.0. Hardwarestand f05033a. Vorlage CAN LED-Dimmer d291fc8 für A/B-Speicher, Bootloader und Updatewerkzeug. NMEA2000-STM32 als Submodul und in tools/ci/nmea2000.ref auf df43632a74efa7e46b3ad826c097bfc5a4954ad5 festgelegt. Kein Bibliotheks-Fork und keine Änderung am Dimmer.
 - [x] CubeMX2 mit HAL2, 8-MHz-HSE und 144 MHz Systemtakt. Gegenüber dem Entwurf 250 statt 500 kbit/s. GPIO- und HSE-Korrekturen in generated/hal/mx_gpio_default.c und mx_rcc.c manuell ergänzt. Relais PB12 bis PB15 aktiv High. BTN1 bis BTN4 an PA8, PA9, PB2, PB10 aktiv Low. 30 ms Entprellung. Pro Druck einmal umschalten. BTN4 beim Reset reserviert für Recovery.

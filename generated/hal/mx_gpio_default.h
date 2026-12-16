@@ -36,10 +36,16 @@ extern "C" {
 /* GPIO pin aliases for PA6 */
 #define LED_ERR_PORT                                    HAL_GPIOA
 #define LED_ERR_PIN                                     HAL_GPIO_PIN_6
+#define LED_ERR_INIT_STATE                              HAL_GPIO_PIN_RESET
+#define LED_ERR_ACTIVE_STATE                            HAL_GPIO_PIN_SET
+#define LED_ERR_INACTIVE_STATE                          HAL_GPIO_PIN_RESET
 
 /* GPIO pin aliases for PA7 */
 #define LED_HB_PORT                                     HAL_GPIOA
 #define LED_HB_PIN                                      HAL_GPIO_PIN_7
+#define LED_HB_INIT_STATE                               HAL_GPIO_PIN_RESET
+#define LED_HB_ACTIVE_STATE                             HAL_GPIO_PIN_SET
+#define LED_HB_INACTIVE_STATE                           HAL_GPIO_PIN_RESET
 
 /* GPIO pin aliases for PA8 */
 #define BTN1_PORT                                       HAL_GPIOA
@@ -52,6 +58,9 @@ extern "C" {
 /* GPIO pin aliases for PA10 */
 #define CAN_STB_PORT                                    HAL_GPIOA
 #define CAN_STB_PIN                                     HAL_GPIO_PIN_10
+#define CAN_STB_INIT_STATE                              HAL_GPIO_PIN_SET
+#define CAN_STB_ACTIVE_STATE                            HAL_GPIO_PIN_SET
+#define CAN_STB_INACTIVE_STATE                          HAL_GPIO_PIN_RESET
 
 /* GPIO pin aliases for PB2 */
 #define BTN3_PORT                                       HAL_GPIOB
@@ -60,6 +69,34 @@ extern "C" {
 /* GPIO pin aliases for PB10 */
 #define BTN4_PORT                                       HAL_GPIOB
 #define BTN4_PIN                                        HAL_GPIO_PIN_10
+
+/* GPIO pin aliases for PB12 */
+#define REL1_PORT                                       HAL_GPIOB
+#define REL1_PIN                                        HAL_GPIO_PIN_12
+#define REL1_INIT_STATE                                 HAL_GPIO_PIN_RESET
+#define REL1_ACTIVE_STATE                               HAL_GPIO_PIN_SET
+#define REL1_INACTIVE_STATE                             HAL_GPIO_PIN_RESET
+
+/* GPIO pin aliases for PB13 */
+#define REL2_PORT                                       HAL_GPIOB
+#define REL2_PIN                                        HAL_GPIO_PIN_13
+#define REL2_INIT_STATE                                 HAL_GPIO_PIN_RESET
+#define REL2_ACTIVE_STATE                               HAL_GPIO_PIN_SET
+#define REL2_INACTIVE_STATE                             HAL_GPIO_PIN_RESET
+
+/* GPIO pin aliases for PB14 */
+#define REL3_PORT                                       HAL_GPIOB
+#define REL3_PIN                                        HAL_GPIO_PIN_14
+#define REL3_INIT_STATE                                 HAL_GPIO_PIN_RESET
+#define REL3_ACTIVE_STATE                               HAL_GPIO_PIN_SET
+#define REL3_INACTIVE_STATE                             HAL_GPIO_PIN_RESET
+
+/* GPIO pin aliases for PB15 */
+#define REL4_PORT                                       HAL_GPIOB
+#define REL4_PIN                                        HAL_GPIO_PIN_15
+#define REL4_INIT_STATE                                 HAL_GPIO_PIN_RESET
+#define REL4_ACTIVE_STATE                               HAL_GPIO_PIN_SET
+#define REL4_INACTIVE_STATE                             HAL_GPIO_PIN_RESET
 
 /* Exported macros -----------------------------------------------------------*/
 /* Exported variables --------------------------------------------------------*/

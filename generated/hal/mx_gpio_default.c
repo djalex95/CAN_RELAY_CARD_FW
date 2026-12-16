@@ -39,26 +39,42 @@ system_status_t mx_gpio_default_init(void)
     GPIO pin labels :
     PA6   ---------> LED_ERR
     PA7   ---------> LED_HB
+    */
+  /* Configure PA6, PA7 GPIO pins in output mode */
+  gpio_config.mode            = HAL_GPIO_MODE_OUTPUT;
+  gpio_config.speed           = HAL_GPIO_SPEED_FREQ_LOW;
+  gpio_config.pull            = HAL_GPIO_PULL_NO;
+  gpio_config.output_type     = HAL_GPIO_OUTPUT_PUSHPULL;
+  gpio_config.init_state      = HAL_GPIO_PIN_RESET;
+  if (HAL_GPIO_Init(HAL_GPIOA, LED_ERR_PIN | LED_HB_PIN, &gpio_config) != HAL_OK)
+  {
+    return SYSTEM_PERIPHERAL_ERROR;
+  }
+
+  /*
+    GPIO pin labels :
     PA8   ---------> BTN1
     PA9   ---------> BTN2
-    PA10  ---------> CAN_STB
     */
-  /* Rev 0.21: active-high coils, transceiver initially in standby. */
-  gpio_config.mode = HAL_GPIO_MODE_OUTPUT;
-  gpio_config.output_type = HAL_GPIO_OUTPUT_PUSHPULL;
-  gpio_config.speed = HAL_GPIO_SPEED_FREQ_LOW;
-  gpio_config.pull = HAL_GPIO_PULL_NO;
-  gpio_config.init_state = HAL_GPIO_PIN_RESET;
-  if (HAL_GPIO_Init(HAL_GPIOB, 0xF000u, &gpio_config) != HAL_OK ||
-      HAL_GPIO_Init(HAL_GPIOA, LED_ERR_PIN | LED_HB_PIN, &gpio_config) != HAL_OK)
-    return SYSTEM_PERIPHERAL_ERROR;
-  gpio_config.init_state = HAL_GPIO_PIN_SET;
-  if (HAL_GPIO_Init(HAL_GPIOA, CAN_STB_PIN, &gpio_config) != HAL_OK)
-    return SYSTEM_PERIPHERAL_ERROR;
-
+  /* Configure PA8, PA9 GPIO pins in input mode */
   gpio_config.mode            = HAL_GPIO_MODE_INPUT;
   gpio_config.pull            = HAL_GPIO_PULL_NO;
   if (HAL_GPIO_Init(HAL_GPIOA, BTN1_PIN | BTN2_PIN, &gpio_config) != HAL_OK)
+  {
+    return SYSTEM_PERIPHERAL_ERROR;
+  }
+
+  /*
+    GPIO pin labels :
+    PA10  ---------> CAN_STB
+    */
+  /* Configure PA10 GPIO pin in output mode */
+  gpio_config.mode            = HAL_GPIO_MODE_OUTPUT;
+  gpio_config.speed           = HAL_GPIO_SPEED_FREQ_LOW;
+  gpio_config.pull            = HAL_GPIO_PULL_NO;
+  gpio_config.output_type     = HAL_GPIO_OUTPUT_PUSHPULL;
+  gpio_config.init_state      = CAN_STB_INIT_STATE;
+  if (HAL_GPIO_Init(CAN_STB_PORT, CAN_STB_PIN, &gpio_config) != HAL_OK)
   {
     return SYSTEM_PERIPHERAL_ERROR;
   }
@@ -76,6 +92,24 @@ system_status_t mx_gpio_default_init(void)
     return SYSTEM_PERIPHERAL_ERROR;
   }
 
+  /*
+    GPIO pin labels :
+    PB12  ---------> REL1
+    PB13  ---------> REL2
+    PB14  ---------> REL3
+    PB15  ---------> REL4
+    */
+  /* Configure PB12, PB13, PB14, PB15 GPIO pins in output mode */
+  gpio_config.mode            = HAL_GPIO_MODE_OUTPUT;
+  gpio_config.speed           = HAL_GPIO_SPEED_FREQ_LOW;
+  gpio_config.pull            = HAL_GPIO_PULL_NO;
+  gpio_config.output_type     = HAL_GPIO_OUTPUT_PUSHPULL;
+  gpio_config.init_state      = HAL_GPIO_PIN_RESET;
+  if (HAL_GPIO_Init(HAL_GPIOB, REL1_PIN | REL2_PIN | REL3_PIN | REL4_PIN, &gpio_config) != HAL_OK)
+  {
+    return SYSTEM_PERIPHERAL_ERROR;
+  }
+
   return SYSTEM_OK;
 }
 
@@ -85,7 +119,7 @@ system_status_t mx_gpio_default_deinit(void)
   HAL_GPIO_DeInit(HAL_GPIOA, LED_ERR_PIN | LED_HB_PIN | BTN1_PIN | BTN2_PIN | CAN_STB_PIN);
 
   /* De-initialize pins of GPIOB port */
-  HAL_GPIO_DeInit(HAL_GPIOB, 0xF000u | BTN3_PIN | BTN4_PIN);
+  HAL_GPIO_DeInit(HAL_GPIOB, BTN3_PIN | BTN4_PIN | REL1_PIN | REL2_PIN | REL3_PIN | REL4_PIN);
 
   return SYSTEM_OK;
 }
