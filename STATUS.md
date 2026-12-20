@@ -2,13 +2,20 @@
 
 Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Release. Die Geräteabnahme steht aus. [Bedienung, Build und Recovery](README.md) · [GitHub-Release](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.0)
 
+## CAN am Muster · 0.1.2-dev
+
+- [x] Isolierter Prüfbus ohne Last, PCAN_USBBUS1 mit 250 kbit/s. Ein Teilnehmer auf Adresse 41, Bank 1. Address Claim und PGN 126996 bestätigen Produkt 2002, CAN Relay, Rev. 0.21 und App 0.1.2-dev. Seriennummer mit dem Muster abgeglichen. INFO meldet Boot 0.1.0, gültiges Image mit 26120 Byte und keinen ECC-Fehler. Startoption off gelesen.
+- [x] PGN 127502 jeweils nur für einen Kanal gesendet. PGN 127501 meldete für K1 bis K4 in Byte 2 nacheinander 01, 04, 10 und 40 hex, nach jedem Ausschalten 00. Abschließende ISO-Abfrage bestätigte 01 00 FF FF FF FF FF FF. PCAN-Status 0. Die Meldungen bestätigen die Sollwerte. Mechanische Kontakte separat messen.
+- [x] PGN 127500 für alle vier Kanäle empfangen. Beim Öffnen des Adapters zunächst gehäufte Meldungen, anschließend etwa eine Meldung je Kanal und Sekunde. Beim Wiederverbindungstest auf angestaute Meldungen achten.
+- [ ] UART gegen CAN-Rückmeldung, Busausfall und Wiederanmeldung testen. CAN-Update am Gerät steht noch aus. Firmware und Startoption wurden beim CAN-Schalttest nicht verändert.
+
 ## VS Code und CAN-Prüfstand
 
 - [x] Anwender bestätigt die Tests der 0.1.2-dev. UART und Startverhalten am Muster erprobt. Taster und Lastbetrieb bleiben offen.
 - [x] Ordner CAN_RELAY_FW im lokalen LED_DIMMER_FW-Workspace ergänzt. [Entwicklungsablauf](README.md#entwicklung-in-vs-code) mit UART-Build, SWD-App-Update, Debug-Attach, CAN-Info, Startoption, Schaltstatus und CAN-Update. Release und Produktionspaket unverändert.
 - [x] UART-Build erzeugt dieselbe Paketprüfsumme wie Station 1.14.0. Geprüft wurden SWD-Schreibbereich und Ablehnung von falschem Bootloader, UID oder CRC am simulierten Ziel sowie die Dekodierung von PGN 127501.
 - [ ] Erster direkter SWD-Flash und Debug-Attach am Gerät stehen aus. Nach Reset version und stat prüfen.
-- [ ] PCAN-USB an PCAN_USBBUS1 erkannt. Beim ersten Versuch war die Karte laut Anwender noch nicht angeschlossen. Keine Frames, Buswarnung bei der Adressabfrage. Nach Anschluss zuerst CAN Info, dann Schaltstatus und Startoption prüfen.
+- [x] PCAN-USB nach Anschluss erfolgreich geprüft. Die Buswarnung vor Anschluss trat beim Schalttest nicht mehr auf.
 
 ## Interaktive UART-Shell 0.1.2-dev · lokaler Prüfstand
 
@@ -63,13 +70,13 @@ Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Rel
 
 - [x] App und Bootloader 0.1.0 geschrieben und zurückgelesen. Laut Produktionsprotokoll nach dem Stationsreset zunächst „VTOR abweichend“. Der damalige Registerwert wurde nicht aufgezeichnet.
 - [x] Nach manuellem Neustart blinkt HB. Per SWD-Hotplug VTOR 0x08012000 und fortlaufenden Hauptschleifenzähler bestätigt (0xF5C7 auf 0xFA23). Alle vier Sollwerte und PB12 bis PB15 bei der Messung Low. Kein Speicherfehler gemeldet. Keine erneute Programmierung und kein weiterer Reset.
-- [ ] Start unmittelbar nach Stationsreset separat untersuchen. Direkter UID-Leseversuch im laufenden Betrieb einmal fehlgeschlagen. Die UID im Bootdatensatz passt zum Produktionsprotokoll. Kontakte und CAN-Kommunikation noch nicht geprüft.
+- [ ] Start unmittelbar nach Stationsreset separat untersuchen. Direkter UID-Leseversuch im laufenden Betrieb einmal fehlgeschlagen. Die UID im Bootdatensatz passt zum Produktionsprotokoll. Kontaktprüfung noch offen. CAN-Prüfung siehe oben.
 
 ## Ersttest ohne angeschlossene Lasten
 
 1. [ ] ST-LINK mit NRST, Profil 2002 / 0.21, alle Taster frei. Flash- und Startprüfung protokollieren. Nach Kaltstart müssen alle Kanäle aus sein.
 2. [ ] Taster einzeln kurz und lang betätigen. Pro Druck genau ein Wechsel. Kanal-LED und Kontakt separat prüfen.
-3. [ ] Auf isoliertem Bus Adresse und Produkt mit can_update.py info prüfen. PGN 127502 mit 01 FD FF FF FF FF FF FF schaltet nur Kanal 1 ein, 01 FC FF FF FF FF FF FF wieder aus. PGN 127501 und lokale Bedienung gegentesten.
+3. [x] Adresse, Produkt und Schaltbefehle auf isoliertem Bus geprüft. PGN 127502 mit 01 FD FF FF FF FF FF FF schaltet nur Kanal 1 ein, 01 FC FF FF FF FF FF FF wieder aus. PGN 127501 für alle vier Kanäle bestätigt.
 4. [ ] CAN trennen, Schaltzustand prüfen, lokal umschalten und wieder verbinden. Adresskonflikt und Wiederanmeldung prüfen.
 5. [ ] startup last setzen, Kanäle 1 und 3 einschalten, drei Sekunden warten, Versorgung neu starten. Anschließend startup off setzen und Neustart wiederholen. EEPROM-Fehler und Unterbrechung beim Speichern prüfen.
 6. [ ] CAN-Update mit dem Release-Image durchführen. Übertragung im zweiten Lauf unterbrechen, mit BTN4 neu starten und das Image erneut senden. Prüfen, dass alle Ausgänge im Bootloader aus bleiben. Danach Version, Startoption und Taster nochmals prüfen.
