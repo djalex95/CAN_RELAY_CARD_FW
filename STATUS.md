@@ -2,6 +2,15 @@
 
 ## Entwicklungsstand 0.1.6 · feature/relay-hold-pwm
 
+### Tastentest und lokaler CAN-Kandidat 0.1.6 · 20.12.2026
+
+- [x] SW1 bis SW4 nacheinander am lastfreien Muster mit App 0.1.6-dev betätigt. PGN 127501 auf Adresse 41, Bank 1 zeigte exakt acht Zustandswechsel in der Reihenfolge 01, 00, 04, 00, 10, 00, 40, 00 hex. Zwischen Ein und Aus lagen 1,18 / 2,79 / 3,52 / 3,92 s. Diese Zeiten sind keine Messung der Druckdauer. Keine zusätzlichen Wechsel beobachtet. Nutzer bestätigt die Funktion. Der Dimmer blieb aus. Am Ende alle acht Kanäle per CAN und Cerbo aus. Kontaktverlauf nicht elektrisch erfasst.
+- [x] Regressionstest für alle vier Tasten mit 30 ms Entprellung, Halten, kurzem Loslassprellen, zweitem Tastendruck und PGN 127501. Mit und ohne UART jeweils 14 Hosttests und simuliertes CAN-Update erfolgreich.
+- [x] Lokales CAN-Paket unter build/candidates/CAN_Relay_2002_rev021_v0.1.6_CAN.zip mit [Anleitung](docs/CAN_UPDATE_0.1.6.md), LDIMG ohne UART, Updateclient und SHA256SUMS.txt. Entpackt, Prüfsummen verglichen und mit dem enthaltenen Client auf Adresse 41 im Simulator erfolgreich geflasht.
+- [x] Kandidat 0.1.6 ohne UART aus dem ZIP per PCAN auf 843A6195 installiert. Übertragung 24376 Byte in 5,0 s. PGN 126996 und GX bestätigten 0.1.6, Bootloader 0.1.0 unverändert, gültiges Image, kein ECC-Fehler, Startoption off. Zweiter Tastentest mit 0.1.6 ergab dieselbe Folge aus acht Wechseln ohne Fehlschaltung. Funktion durch Nutzer bestätigt. Dimmer unverändert, alle Ausgänge aus. Diese App bleibt auf dem Muster.
+- [x] Finale ZIP nach Ergänzung der Anleitung nochmals entpackt und simuliert. Image und Updateclient bytegleich mit dem beim Hardwaretest verwendeten Paket. SHA256 des ZIP f8d9a6020f2414abb39024ad78b2a7f1f38740d0198935d7482185e599e718d1, der LDIMG 741d1d161092f4ebaba34c721ee180f0cab2e01cb5891a3eab36d51b5a1ff6c2.
+- [ ] Vor Veröffentlichung NMEA2000-STM32 f7cd7b1 auf dem zugehörigen Remote bereitstellen. GitHub CI lädt diesen Commit direkt. Die neu gebaute SWD-Vorlage enthält durch die Bibliotheksänderung einen anderen Bootloader bei gleicher Versionskennung 0.1.0. Vor einem SWD-Paket dessen Versionierung und Freigabe mit dem lokalen Produktionstool klären. Der CAN-Kandidat ersetzt keinen Bootloader. Keine Freigabe für Lastbetrieb.
+
 ### Cerbo-Trennung und 20 Schaltzyklen · 20.12.2026
 
 - Nur den Cerbo vom CAN getrennt. PCAN und beide Karten blieben am Bus. Dieser Aufbau prüft den Verlust des Cerbo, keinen vollständigen Ausfall der gegenseitigen CAN-Bestätigung. Ein separater SWD-Leseversuch vor dem Test lief in ein Timeout.

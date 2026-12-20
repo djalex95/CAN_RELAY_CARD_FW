@@ -27,8 +27,44 @@ static bool output(void *c, uint8_t ch, bool on, uint8_t duty) {
     mask = (mask & ~(1u<<ch)) | ((unsigned)on<<ch);
     return true;
 }
+/* A held button toggles once. A brief release must not re-arm it.
+ * Exercise the same SW1..4 sequence observed on PGN 127501. */
+static int test_buttons(void) {
+    Relay r;
+    settings_io io = {0, read_bytes, write_bytes};
+    n2k_callbacks cb = {0, send_frame, output};
+    CHECK(relay_init(&r, 123, io, cb, 0));
+    n2k_poll(&r.node, 0);
+    n2k_poll(&r.node, 250);
+    relay_keys(&r, 0, 250);
+    for (unsigned i=0; i<4; ++i) {
+        uint32_t t = 500 + i*3000;
+        unsigned bit = 1u << i;
+        relay_keys(&r, bit, t);
+        relay_keys(&r, bit, t+29);
+        CHECK(mask == 0);
+        relay_keys(&r, bit, t+30);
+        n2k_poll(&r.node, t+30);
+        CHECK(mask == bit && status == (1u << (2*i)));
+        relay_keys(&r, bit, t+2000);
+        relay_keys(&r, 0, t+2001);
+        relay_keys(&r, bit, t+2020);
+        relay_keys(&r, bit, t+2050);
+        CHECK(mask == bit);
+        relay_keys(&r, 0, t+2060);
+        relay_keys(&r, 0, t+2090);
+        relay_keys(&r, bit, t+2200);
+        relay_keys(&r, bit, t+2230);
+        n2k_poll(&r.node, t+2230);
+        CHECK(mask == 0 && status == 0);
+        relay_keys(&r, 0, t+2300);
+        relay_keys(&r, 0, t+2330);
+    }
+    return 0;
+}
 int main(void) {
     memset(eeprom, 255, sizeof eeprom);
+    CHECK(test_buttons() == 0);
     Relay r;
     settings_io io = {0, read_bytes, write_bytes};
     n2k_callbacks cb = {0, send_frame, output};

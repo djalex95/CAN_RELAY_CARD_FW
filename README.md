@@ -53,7 +53,7 @@ Für die Erstprogrammierung und Bootloader-Recovery weiter das Produktionstool v
 
 Für 0.1.6-dev den VS-Code-Task oder die lokal gebaute LDIMG verwenden. Die nachfolgende Stationsanleitung gilt für 0.1.2-dev ohne automatische Halte-PWM.
 
-SW4 ist am Prüfmuster inzwischen bestückt. Die separate Debug-App ermöglicht den Relaistest ohne Taster. Der Bootloader bleibt 0.1.0. In Campertronic Produktion 1.14.0 im Adminmodus unter Entwicklerprogrammierung das Profil 2002 / Rev. 0.21 wählen und Debug aktivieren. Vor dem Programmieren FW 0.1.2 DEBUG und Boot 0.1.0 prüfen. Ohne Debug bleibt das veröffentlichte 0.1.0-Paket ohne Schaltkonsole ausgewählt.
+SW1 bis SW4 sind am Prüfmuster inzwischen bestückt. Die separate Debug-App ermöglicht den Relaistest ohne Taster. Der Bootloader bleibt 0.1.0. In Campertronic Produktion 1.14.0 im Adminmodus unter Entwicklerprogrammierung das Profil 2002 / Rev. 0.21 wählen und Debug aktivieren. Vor dem Programmieren FW 0.1.2 DEBUG und Boot 0.1.0 prüfen. Ohne Debug bleibt das veröffentlichte 0.1.0-Paket ohne Schaltkonsole ausgewählt.
 
 J9 mit einem 3,3-V-UART verbinden. Pin 1 an GND, Pin 2 (PA2 TX) an RX des Adapters, Pin 3 (PA3 RX) an TX. Keine Versorgung anschließen. SWD an J6 allein stellt keine UART-Verbindung her. Terminal auf 115200 Baud, 8N1, keine Flusssteuerung einstellen. Im ANSI-Terminal lokales Echo und lokale Zeilenbearbeitung ausschalten. Die Karte zeigt die Eingabe am Prompt relay> an. Jeder Befehl endet mit CR, LF oder CRLF. Nur einen Befehl senden und die Antwort abwarten.
 
@@ -128,10 +128,12 @@ Die letzten beiden Befehle sind Alternativen. Standard ist **off**. **last** spe
 
 ## CAN-Update
 
+[Lokaler Testkandidat 0.1.6 ohne UART](docs/CAN_UPDATE_0.1.6.md). Im gemeinsamen Prüfaufbau hat die Relaiskarte Adresse 41 und der Dimmer Adresse 40. Vor dem Flashen die aktuelle Zuordnung überprüfen.
+
 ~~~powershell
-python can_update.py info
-python can_update.py flash CAN_Relay_2002_rev021_v0.1.0.ldimg
-python can_update.py info
+python can_update.py --address 41 info
+python can_update.py --address 41 flash CAN_Relay_2002_rev021_v0.1.6.ldimg
+python can_update.py --address 41 info
 ~~~
 
 Beim Update fallen alle Relais ab. Nach dem Neustart gilt wieder die gespeicherte Startoption. Vor dem Test gegebenenfalls **startup off** setzen. Das Werkzeug prüft Hardwarekennung, Produkt, Länge und CRC. Es sendet ENTER, BEGIN, Datenblöcke bis 128 Byte, FINISH und BOOT. Die Abschlussprüfung liest die laufende App-Version. Die CRC erkennt Übertragungsfehler. Es gibt keine kryptografische Authentifizierung. Nur auf einem vertrauenswürdigen Prüfbus aktualisieren.
