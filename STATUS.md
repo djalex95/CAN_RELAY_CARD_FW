@@ -4,12 +4,13 @@
 
 - [x] Messreihe auf Wunsch beendet. Reguläre App mit und ohne UART mit unabhängiger Anzugszeit für K1 bis K4. [Defines](app/relay_config.h) für 20000 Hz, 200 ms volle Ansteuerung und 50 % Halte-PWM. Keine Änderung der binären CAN-Schaltbefehle. Separater K1-Prüfstand bleibt getrennt.
 - [x] HB wie beim Dimmer mit 100/1900 ms ohne bestätigte Kommunikation und 800/200 ms bei gültiger Adresse und bestätigter Übertragung innerhalb der letzten 3 s. Error-Passive und Bus-off löschen die Bestätigung. ERR zeigt fehlende NMEA-Bereitschaft, EEPROM-Fehler und zusätzlich einen fehlgeschlagenen Timerstart an.
-- [x] Je 14 Hosttests mit und ohne UART bestanden, darunter simulierte TIM2-Register, versetztes Zuschalten, erneute Ein-Befehle, Ausschalten, Bootloader-Stopp, alternative Defines und HB-Zeitüberlauf. Beide Updates im CAN-Simulator bestanden. Prüfbuild kompiliert. Keine neue Hardwaremessung, keine Programmierung und kein Release.
+- [x] Je 14 Hosttests mit und ohne UART bestanden, darunter simulierte TIM2-Register, versetztes Zuschalten, erneute Ein-Befehle, Ausschalten, Bootloader-Stopp, alternative Defines und HB-Zeitüberlauf. Beide Updates im CAN-Simulator bestanden. Prüfbuild kompiliert. Kein Release.
+- [x] App 0.1.4-dev aus Commit 83b467c per CAN auf das Muster übertragen. 26712 Byte in 5,3 s. Nach dem Neustart Adresse 41, Image gültig, Bootloader 0.1.0 unverändert. SWD-Abgleich von Bootkennung, UID, Manifest und App erfolgreich. Zwei fortlaufende CAN-Sendebestätigungen im HB-Status, ERR an PA6 Low. Startoption off, alle vier Kanäle laut CAN und PB12 bis PB15 aus. Keine Relais geschaltet. PWM und optisches Blinkmuster noch nicht am Gerät geprüft.
 - [ ] Vor Freigabe am Gerät PWM-Timing unter Buslast, parallele und versetzte Anzüge, EEPROM-Restore sowie HB bei fehlender und wiederkehrender CAN-Bestätigung prüfen. Produktionsstation 1.14.0 enthält weiter die früheren Pakete. VS-Code-Flash-Tasks bauen 0.1.4-dev.
 
 ## Gerätestand nach der K1-Messreihe
 
-**Letzter verifizierter Gerätestand:** App 0.1.2-dev und Bootloader 0.1.0, alle vier Ausgänge aus, Startoption off. Die Prüf-App 0.1.3-bench ist separat baubar. Die installierte 0.1.2-dev schaltet die Spulen weiterhin mit voller Spannung. Der veröffentlichte [Release v0.1.0](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.0) bleibt unverändert. Kein neuer Release vor Abschluss der Prüfungen.
+**Vor dem Update auf 0.1.4-dev:** App 0.1.2-dev und Bootloader 0.1.0, alle vier Ausgänge aus, Startoption off. Die Prüf-App 0.1.3-bench ist separat baubar. Die frühere 0.1.2-dev schaltet die Spulen weiterhin mit voller Spannung. Der veröffentlichte [Release v0.1.0](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.0) bleibt unverändert. Kein neuer Release vor Abschluss der Prüfungen.
 
 | Bereich | Ergebnis |
 |---|---|
