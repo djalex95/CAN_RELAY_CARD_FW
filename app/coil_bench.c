@@ -51,6 +51,7 @@ bool coil_begin(Relay *card, unsigned percent)
 {
     if (active || finished || card->restore || card->storage_error) return false;
     switch (percent) {
+    case 35: case 40: case 45: case 50:
     case 55: case 60: case 65: case 70: case 75: case 80: case 90: case 100:
         break;
     default:

@@ -11,7 +11,22 @@
 | CAN und EEPROM | 250 kbit/s, Adresse 41, Bank 1. PGN 127500, 127501 und 127502 geprüft. Letzten Zustand nach Reset wiederhergestellt, danach off geprüft. K2 hielt beim Ausfall der einzigen Gegenstelle. |
 | Bootloader | CAN-Update und Wiederherstellung nach Abbruch bei 30 % ohne Taster erfolgreich. App und Bootkennung über SWD verglichen. |
 | Cerbo | [Treiber 1.15-dev](https://github.com/djalex95/dbus-n2k-dimmer/tree/feature/relay-auto) erkennt die Karte automatisch. Ein/Aus auf vier Kanälen, Namen am GX, gemeinsame Startoption im EEPROM der Karte. |
-| K1 ohne Last | Bei 55 % Halte-PWM 17–18 mA statt 33 mA am 12-V-Eingang. Durchgang von COM nach NO im Kurztest bestätigt. Ersparnis 180–192 mW bei einem aktiven Relais. |
+| K1 ohne Last | Bei 35 % Halte-PWM 13–14 mA statt 33 mA am 12-V-Eingang. Durchgang von COM nach NO im Kurztest bestätigt. Ersparnis 228–240 mW bei einem aktiven Relais. |
+
+### Vierte K1-Messreihe · 50 bis 35 % mit Durchgangsprüfer
+
+Fortsetzung am lastfreien Muster bei 12 V. Referenz aus der unmittelbar vorherigen Reihe mit 11 mA in Ruhe und 33 mA bei voller Ansteuerung. Nach 200 ms Vollansteuerung jeweils 5 s Halte-PWM mit nominell 20 kHz. Netzteilstrom und COM–NO vom Anwender beobachtet.
+
+| Haltestufe | Eingangsstrom | Eingangsleistung | Ersparnis gegenüber 100 % | COM–NO |
+|---|---:|---:|---:|---|
+| 50 % | 16 mA | 192 mW | 204 mW | OK |
+| 45 % | 15 mA | 180 mW | 216 mW | OK |
+| 40 % | 14–15 mA | 168–180 mW | 216–228 mW | OK im zweiten Lauf |
+| 35 % | 13–14 mA | 156–168 mW | 228–240 mW | OK |
+
+Bei 40 % wurde der erste Lauf ohne Ablesung wiederholt. Bei 35 % blieb der Kontakt bis zum Abschalten geschlossen. Der Gesamtverbrauch sank um rund 58–61 %, der Verbrauch oberhalb der Ruheaufnahme um rund 86–91 %. Das sind Werte am Netzteileingang. Bei nur 2–3 mA Differenz zum Ruhestrom fällt die Ablesegenauigkeit besonders ins Gewicht. Die Abfallgrenze wurde nicht erreicht. Für die Auswahl einer Betriebsstufe fehlen längere Halteversuche mit Temperatur- und Kontaktmessung sowie Vergleichswerte der anderen Relais.
+
+Prüfbuild 0.1.3-bench mit LDIMG-SHA256 b0f4f05ed6f10409a309e591a439de222af0e8ad8904d4b59ba5115d6a214aed. Fünf Läufe über ST-LINK mit je 104000 High- und 100000 Low-Abtastungen, keine verpassten Vergleichsereignisse gemeldet. CAN-Status nach jeweils rund 5,2 s wieder aus. Elf Hosttests bestanden. Nach dem Versuch 0.1.2-dev per CAN wiederhergestellt und per SWD verifiziert. Startoption off, alle vier Kanäle aus.
 
 ### Dritte K1-Messreihe mit Durchgangsprüfer
 

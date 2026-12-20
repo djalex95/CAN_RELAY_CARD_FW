@@ -7,7 +7,7 @@
 
 static const char help[] =
 #ifdef RELAY_COIL_BENCH
-    "coil [100|90|80|75|70|65|60|55] K1 unloaded only, 5.2s | start last disabled\r\n"
+    "coil [100|90|80|75|70|65|60|55|50|45|40|35] K1 unloaded only, 5.2s | start last disabled\r\n"
 #endif
     "stat | status | can | version | start [off|last] (persistent)\r\n"
     "ch N on|off|toggle | on N | off N | toggle N | off all (N=1..4)\r\n"
