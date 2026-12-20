@@ -56,3 +56,9 @@ add_custom_command(TARGET can_relay_card POST_BUILD
 
 add_subdirectory(bootloader)
 target_include_directories(can_relay_card PRIVATE bootloader/include)
+
+option(RELAY_UART "Enable J9 bench console in the development image" OFF)
+if(RELAY_UART)
+    target_sources(can_relay_card PRIVATE app/console.c app/uart.c)
+    target_compile_definitions(can_relay_card PRIVATE RELAY_UART=1)
+endif()

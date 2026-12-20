@@ -2,6 +2,12 @@
 
 Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Release. Die Geräteabnahme steht aus. [Bedienung, Build und Recovery](README.md) · [GitHub-Release](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.0)
 
+## UART-Prüfstand nach Firmware 0.1.0
+
+- [x] SW1 bis SW4 am Muster noch unbestückt. Separate App 0.1.1-dev für den [Test an J9](README.md#uart-prüfstand-011-dev--j9). USART2 115200 8N1, Interrupt-Ringpuffer, Verwerfen fehlerhafter Eingaben bis Zeilenende und nicht blockierende Ausgabe. Alle Schaltbefehle verwenden n2k_set_output. Bootloader unverändert.
+- [x] Neun Hosttests einschließlich Kommando-, Fehler- und Kanaltests. Produktionsmanifest und simuliertes CAN-Update mit 0.1.1-dev geprüft. 84 Stationstests und Paketprüfung von Campertronic Produktion 1.13.0 erfolgreich. Die lokale Station enthält das unveränderte Release und die Debug-Variante.
+- [ ] Debug-Image durch den Anwender aufspielen. UART-Verbindung, K1 bis K4, Kanal-LEDs, Kontakte und CAN-Status am Gerät prüfen. Der Tastertest bleibt bis zur Bestückung offen.
+
 ## CubeMX2 nach v0.1.0 · 16.12.2026
 
 - [x] Branch feature/relay-cubemx2. Die IOC2 legt den Release-Build für STM32C552CET6 fest. PB12 bis PB15 sind GPIO-Ausgänge mit Startpegel Low. Die Timerbelegung TIM8/TIM12 entfällt. PA6 und PA7 starten Low, PA10 High. Die Taster bleiben Eingänge ohne internen Pull.
@@ -25,6 +31,17 @@ Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Rel
 - [x] STM32-Release für App und Bootloader gebaut. Acht lokale CTest-Prüfungen einschließlich Taster, CAN, EEPROM, Zeitüberlauf, falscher Images, Stromausfall im Flashmodell, Protokoll und Python-Updater. Das erzeugte Produktionsmanifest wurde zusätzlich vom C-Bootvalidator akzeptiert. Das echte Update-Image lief im CAN-Simulator von ENTER bis zur Versionsabfrage. Der Simulator führt die ARM-Binärdatei nicht aus.
 - [x] 60 lokale Tests der Produktionsstation einschließlich simuliertem SWD, Paketprüfung, UID-Abweichung und blockierter Hauptschleife.
 - [ ] Am Gerät GPIO-Startpegel, Quarz, Bus-Timing, EEPROM und Bootloader-Sprung messen. Während synchroner EEPROM-Schreibvorgänge pausiert die Hauptschleife. Empfangsverluste bei Buslast prüfen. Keine Freigabe für Betrieb mit Last. VIN-Messung, UART-Konsole und eigene Cerbo-Oberfläche sind kein Bestandteil dieses Teststands.
+
+## Erstinbetriebnahme am Prüfplatz
+
+- [x] Versorgungsspannungen und Stromaufnahme laut Rückmeldung in Ordnung. Keine Einzelmesswerte angegeben.
+- [x] ST-LINK V3SET über SWD im Hotplug-Modus mit 1 MHz verbunden. Zielspannung 3,28 V, STM32C5x, Device ID 0x44E, Rev Y, 512 KiB Flash. Die Chipkennung allein unterscheidet die Platinenprofile nicht.
+
+### Erstprogrammierung Rev. 0.21 mit Produktion 1.12.0
+
+- [x] App und Bootloader 0.1.0 geschrieben und zurückgelesen. Laut Produktionsprotokoll nach dem Stationsreset zunächst „VTOR abweichend“. Der damalige Registerwert wurde nicht aufgezeichnet.
+- [x] Nach manuellem Neustart blinkt HB. Per SWD-Hotplug VTOR 0x08012000 und fortlaufenden Hauptschleifenzähler bestätigt (0xF5C7 auf 0xFA23). Alle vier Sollwerte und PB12 bis PB15 bei der Messung Low. Kein Speicherfehler gemeldet. Keine erneute Programmierung und kein weiterer Reset.
+- [ ] Start unmittelbar nach Stationsreset separat untersuchen. Direkter UID-Leseversuch im laufenden Betrieb einmal fehlgeschlagen. Die UID im Bootdatensatz passt zum Produktionsprotokoll. Kontakte und CAN-Kommunikation noch nicht geprüft.
 
 ## Ersttest ohne angeschlossene Lasten
 

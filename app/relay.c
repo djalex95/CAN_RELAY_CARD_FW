@@ -1,6 +1,13 @@
 #include "relay.h"
 #include "boot_shared.h"
 #define KEY_START 3u
+#ifdef RELAY_UART
+#define APP_TEXT "0.1.1-dev"
+#define APP_VERSION 0x101u
+#else
+#define APP_TEXT "0.1.0"
+#define APP_VERSION 0x100u
+#endif
 #include "n2k_persistence.h"
 #include <string.h>
 #include <stdio.h>
@@ -13,7 +20,7 @@ bool relay_init(Relay *r, uint32_t serial, settings_io io, n2k_callbacks cb, uin
         .proprietary=true, .manufacturer=2042, .product_code=2002, .unique_number=serial & 0x1fffff,
         .device_class=30, .device_function=140, .industry=4, .channels=4,
         .heartbeat_ms=60000, .report_ms=1000, .load_equivalency=1,
-        .model="CAN Relay", .model_version="0.21", .software="0.1.0"
+        .model="CAN Relay", .model_version="0.21", .software=APP_TEXT
     };
     snprintf(id.serial, sizeof id.serial, "%08lX", (unsigned long)serial);
     n2k_settings s = {.address=41, .bank_instance=1};
@@ -116,7 +123,7 @@ void relay_message(Relay *r, const n2k_message *m)
             out.len = 26;
             out.data[7] = BOOT_HW_FLAGS | 1;
             put32(out.data+8, BOOT_MIN_RELAY);
-            put32(out.data+12, 0x100);
+            put32(out.data+12, APP_VERSION);
             put32(out.data+16, r->image_length);
             put32(out.data+20, UINT32_MAX);
             out.data[24] = 128;

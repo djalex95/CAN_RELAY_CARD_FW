@@ -1,5 +1,8 @@
 #include "main.h"
 #include "relay.h"
+#ifdef RELAY_UART
+#include "console.h"
+#endif
 #include "boot_shared.h"
 #include "mx_fdcan1.h"
 #include "mx_i2c1.h"
@@ -117,11 +120,17 @@ int main(void)
     n2k_callbacks cb = {can, n2k_hal2_send, output, message, n2k_hal2_cancel};
     if (!relay_init(&card, serial, io, cb, HAL_GetTick())) for (;;) {}
     card.image_length = *(volatile uint32_t *)0x08010018u;
+#ifdef RELAY_UART
+    uart_start();
+#endif
     uint32_t previous = HAL_GetTick();
     for (;;) {
         uint32_t now = HAL_GetTick();
         bool ready = bus(now);
         if (card.enter) enter_bootloader();
+#ifdef RELAY_UART
+        uart_poll(&card);
+#endif
         if (previous != now) {
             previous = now;
             relay_keys(&card, keys(), now);
