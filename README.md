@@ -79,7 +79,7 @@ cmake --build --preset relay_coil
 python tools/package.py --coil
 ~~~
 
-Die LDIMG unter build/v0.1.3-bench ist nur für diese Versuche vorgesehen. Bei diesem Build ist das Aktivieren von start last gesperrt. Vorher mit der normalen App off all und start off ausführen. Die UART-Befehle **coil 100**, **coil 90**, **coil 80**, **coil 75** und **coil 70** starten je einen Versuch mit K1. **coil** zeigt die Zähler, **off all** beendet den Versuch. Alternativ kann ein Debugger im laufenden Programm das RAM-Symbol coil_bench_request mit 0x4B315000 plus Prozentwert beschreiben. Die Adresse ausschließlich aus dem passenden ELF bestimmen. Während der Messung keine weiteren Schaltbefehle senden.
+Die LDIMG unter build/v0.1.3-bench ist nur für diese Versuche vorgesehen. Bei diesem Build ist das Aktivieren von start last gesperrt. Vorher mit der normalen App off all und start off ausführen. Die UART-Befehle **coil 100**, **coil 90**, **coil 80**, **coil 75**, **coil 70**, **coil 65**, **coil 60** und **coil 55** starten je einen Versuch mit K1. **coil** zeigt die Zähler, **off all** beendet den Versuch. Alternativ kann ein Debugger im laufenden Programm das RAM-Symbol coil_bench_request mit 0x4B315000 plus Prozentwert beschreiben. Die Adresse ausschließlich aus dem passenden ELF bestimmen. Während der Messung keine weiteren Schaltbefehle senden.
 
 Der Ausgang zieht 200 ms voll an. Der Timer erzeugt anschließend über GPIO-Interrupts für 5 s eine Halteansteuerung mit nominell 20 kHz. Bei 100 Prozent bleibt der Ausgang durchgehend High. Die abgetasteten GPIO-Pegel und die Sollwerte über CAN geben keine Auskunft über Kontaktkraft und Spulentemperatur. Nach Abschluss wieder die normale UART-App verwenden. Ergebnisse im [Prüfprotokoll](STATUS.md).
 

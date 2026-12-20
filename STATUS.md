@@ -11,12 +11,29 @@
 | CAN und EEPROM | 250 kbit/s, Adresse 41, Bank 1. PGN 127500, 127501 und 127502 geprüft. Letzten Zustand nach Reset wiederhergestellt, danach off geprüft. K2 hielt beim Ausfall der einzigen Gegenstelle. |
 | Bootloader | CAN-Update und Wiederherstellung nach Abbruch bei 30 % ohne Taster erfolgreich. App und Bootkennung über SWD verglichen. |
 | Cerbo | [Treiber 1.15-dev](https://github.com/djalex95/dbus-n2k-dimmer/tree/feature/relay-auto) erkennt die Karte automatisch. Ein/Aus auf vier Kanälen, Namen am GX, gemeinsame Startoption im EEPROM der Karte. |
-| K1 ohne Last | Bei 70 % Halte-PWM 20–21 mA statt 32 mA am 12-V-Eingang. Der Anwender bestätigt sauberes Halten ohne Rattern oder vorzeitiges Abfallen. Ersparnis 132–144 mW bei einem aktiven Relais. |
+| K1 ohne Last | Bei 55 % Halte-PWM 17–18 mA statt 33 mA am 12-V-Eingang. Durchgang von COM nach NO im Kurztest bestätigt. Ersparnis 180–192 mW bei einem aktiven Relais. |
+
+### Dritte K1-Messreihe mit Durchgangsprüfer
+
+Nach erneutem Anschluss der Karte bei 12 V zunächst 11 mA Ruhestrom gemessen. Die Referenz dieser Reihe beträgt 33 mA bei voller Ansteuerung. Die früheren Messungen mit 32 mA Referenz bleiben separat dokumentiert. K1 ohne Last, 200 ms voller Anzug, dann 5 s Haltephase bei nominell 20 kHz. Pro Stufe ein Lauf. Der Anwender hat den Netzteilstrom abgelesen und COM–NO mit dem Durchgangsprüfer überwacht.
+
+| Haltestufe | Eingangsstrom | Eingangsleistung | Ersparnis gegenüber 100 % | COM–NO |
+|---|---:|---:|---:|---|
+| Aus | 11 mA | 132 mW | – | offen |
+| 100 % | 33 mA | 396 mW | – | OK |
+| 70 % | 21 mA | 252 mW | 144 mW | OK |
+| 65 % | 20 mA | 240 mW | 156 mW | OK |
+| 60 % | 18–19 mA | 216–228 mW | 168–180 mW | OK |
+| 55 % | 17–18 mA | 204–216 mW | 180–192 mW | OK |
+
+OK bedeutet hörbar durchgehender Kontakt während der Ansteuerung, danach wieder offen. Kurze Unterbrechungen unterhalb der Ansprechzeit des Prüfers, Kontaktkraft, Spulenstrom und Erwärmung sind damit nicht beurteilt. Bei 55 % sank der Gesamtverbrauch der Karte im Haltezustand um 45–48 %. Bezogen auf die 22 mA oberhalb des Ruhestroms bei 100 % sank der zusätzliche Verbrauch um 68–73 %. Die Haltegrenze wurde nicht ermittelt. Gegenüber 60 % überlappen sich die Messbereiche.
+
+Prüfbuild 0.1.3-bench mit LDIMG-SHA256 81205ffef12c13507ab1efbe3140d26a2cfe2d24df7c9e4f1d436ae527ce451f. Auslösung per ST-LINK. Pro Lauf 104000 High-Abtastungen, bei reduzierter PWM jeweils 100000 Low-Abtastungen, keine verpassten Vergleichsereignisse gemeldet. PGN 127501 jeweils nach rund 5,2 s wieder aus. Alle elf Hosttests bestanden. Nach der Messreihe bytegleiche 0.1.2-dev über CAN wiederhergestellt, Bootkennung und App per SWD verifiziert. Startoption off, alle vier Ausgänge Low.
 
 ### Beim nächsten Termin
 
-1. Kontaktüberwachung an K1 und Messung von Spulenstrom und Temperatur vorbereiten. J9-Verbindung überprüfen. Die letzten Versuche wurden über ST-LINK ausgelöst.
-2. Auf dem lastfreien Prüfstand mit 12 V zunächst Ruhe, 100 % und 70 % als Referenz wiederholen. Danach 65 %, 60 % und 55 % als mögliche weitere Messpunkte einzeln bewerten. Der aktuelle Prüfbuild unterstützt nur 70, 75, 80, 90 und 100 %. Beim ersten instabilen Kontakt abbrechen.
+1. Stabilität und Temperatur bei 100 % und reduzierter Haltestufe über längere Zeit vergleichen. Für die Versuchsreihe Spulenstrom und Kontaktunterbrechungen zeitaufgelöst erfassen. J9-Verbindung überprüfen.
+2. K2 bis K4 separat prüfen. Der derzeitige Kurztest ist auf K1 beschränkt. Keine der reduzierten Stufen ist für Lastbetrieb freigegeben.
 3. Vor Festlegung einer Haltestufe alle vier Kanäle, Spannungs- und Temperaturbereich, Vibration, Erwärmung und Lastbetrieb prüfen. Die bisherige Strommessung belegt keine bestimmte Temperaturreduktion.
 4. Direkten VS-Code-SWD-Flash und Debug-Attach, Cerbo-Oberfläche und gemischten Bus mit Dimmer prüfen. Offene Einzelprüfungen stehen im folgenden Verlauf.
 

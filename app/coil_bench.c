@@ -49,8 +49,13 @@ void coil_cancel(void)
 
 bool coil_begin(Relay *card, unsigned percent)
 {
-    if (active || finished || card->restore || card->storage_error ||
-        (percent != 70 && percent != 75 && percent != 80 && percent != 90 && percent != 100)) return false;
+    if (active || finished || card->restore || card->storage_error) return false;
+    switch (percent) {
+    case 55: case 60: case 65: case 70: case 75: case 80: case 90: case 100:
+        break;
+    default:
+        return false;
+    }
     for (unsigned i=0; i<4; i++) if (card->node.on[i]) return false;
     RCC->APB1LENR |= RCC_APB1LENR_TIM2EN;
     (void)RCC->APB1LENR;
