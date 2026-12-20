@@ -6,7 +6,7 @@ Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Rel
 
 - [x] SW1 bis SW4 am Muster noch unbestückt. Separate App 0.1.1-dev für den [Test an J9](README.md#uart-prüfstand-011-dev--j9). USART2 115200 8N1, Interrupt-Ringpuffer, Verwerfen fehlerhafter Eingaben bis Zeilenende und nicht blockierende Ausgabe. Alle Schaltbefehle verwenden n2k_set_output. Bootloader unverändert.
 - [x] Neun Hosttests einschließlich Kommando-, Fehler- und Kanaltests. Produktionsmanifest und simuliertes CAN-Update mit 0.1.1-dev geprüft. 84 Stationstests und Paketprüfung von Campertronic Produktion 1.13.0 erfolgreich. Die lokale Station enthält das unveränderte Release und die Debug-Variante.
-- [ ] Debug-Image durch den Anwender aufspielen. UART-Verbindung, K1 bis K4, Kanal-LEDs, Kontakte und CAN-Status am Gerät prüfen. Der Tastertest bleibt bis zur Bestückung offen.
+- [ ] UART-Verbindung, K1 bis K4, Kanal-LEDs, Kontakte und CAN-Status am Gerät prüfen. Der Tastertest bleibt bis zur Bestückung offen.
 
 ## CubeMX2 nach v0.1.0 · 16.12.2026
 
@@ -36,6 +36,12 @@ Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Rel
 
 - [x] Versorgungsspannungen und Stromaufnahme laut Rückmeldung in Ordnung. Keine Einzelmesswerte angegeben.
 - [x] ST-LINK V3SET über SWD im Hotplug-Modus mit 1 MHz verbunden. Zielspannung 3,28 V, STM32C5x, Device ID 0x44E, Rev Y, 512 KiB Flash. Die Chipkennung allein unterscheidet die Platinenprofile nicht.
+
+### Startprüfung 0.1.1-dev
+
+- [x] Debug-App 0.1.1-dev und Bootloader 0.1.0 mit Station 1.13.0 geschrieben und verifiziert. Der anschließende Hotplug-Zugriff auf das UID-Register 0x08FFF800 scheiterte laut CubeProgrammer-Protokoll. Dies erklärt den zweiten Fehler. Beim früheren VTOR-Befund bleibt die Ursache offen.
+- [x] Am laufenden Gerät nachgemessen. VTOR 0x08012000, Zähler fortlaufend, PB12 bis PB15 Low. Neue Leseprüfung der Station 1.13.1 zweimal ohne Reset erfolgreich. Gebundene UID, App-Inhalt, RAM-Version, Seriennummer und Zähler geprüft. Kein erneutes Flashen.
+- [ ] Automatische Prüfung beim nächsten regulären Flashen beobachten. UART und Kontakte separat prüfen.
 
 ### Erstprogrammierung Rev. 0.21 mit Produktion 1.12.0
 
