@@ -1,6 +1,24 @@
-# Arbeitsstand CAN-Relaiskarte · Firmware 0.1.0
+# CAN-Relaiskarte 2002 · Rev. 0.21 · STM32C552CET6
 
-Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Release. Die Geräteabnahme steht aus. [Bedienung, Build und Recovery](README.md) · [GitHub-Release](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.0)
+## Stand 20.12.2026 · Pause nach der K1-Messreihe
+
+**Letzter verifizierter Gerätestand:** App 0.1.2-dev und Bootloader 0.1.0, alle vier Ausgänge aus, Startoption off. Die Prüf-App 0.1.3-bench ist separat baubar. Die reguläre Firmware schaltet die Spulen weiterhin mit voller Spannung. Der veröffentlichte [Release v0.1.0](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.0) bleibt unverändert. Kein neuer Release vor Abschluss der Prüfungen.
+
+| Bereich | Ergebnis |
+|---|---|
+| Entwicklung | Branch feature/relay-bench, CubeMX2, gemeinsame NMEA2000-STM32-Bibliothek, kein Bluetooth. [VS Code, UART, Build und Recovery](README.md). Produktion 1.14.0 bleibt lokal. |
+| Prüfstand | Stromversorgung und UART-Schaltbefehle erprobt. Alle vier Relais hörbar geschaltet. Taster optional und am Muster unbestückt. |
+| CAN und EEPROM | 250 kbit/s, Adresse 41, Bank 1. PGN 127500, 127501 und 127502 geprüft. Letzten Zustand nach Reset wiederhergestellt, danach off geprüft. K2 hielt beim Ausfall der einzigen Gegenstelle. |
+| Bootloader | CAN-Update und Wiederherstellung nach Abbruch bei 30 % ohne Taster erfolgreich. App und Bootkennung über SWD verglichen. |
+| Cerbo | [Treiber 1.15-dev](https://github.com/djalex95/dbus-n2k-dimmer/tree/feature/relay-auto) erkennt die Karte automatisch. Ein/Aus auf vier Kanälen, Namen am GX, gemeinsame Startoption im EEPROM der Karte. |
+| K1 ohne Last | Bei 70 % Halte-PWM 20–21 mA statt 32 mA am 12-V-Eingang. Der Anwender bestätigt sauberes Halten ohne Rattern oder vorzeitiges Abfallen. Ersparnis 132–144 mW bei einem aktiven Relais. |
+
+### Beim nächsten Termin
+
+1. Kontaktüberwachung an K1 und Messung von Spulenstrom und Temperatur vorbereiten. J9-Verbindung überprüfen. Die letzten Versuche wurden über ST-LINK ausgelöst.
+2. Auf dem lastfreien Prüfstand mit 12 V zunächst Ruhe, 100 % und 70 % als Referenz wiederholen. Danach 65 %, 60 % und 55 % als mögliche weitere Messpunkte einzeln bewerten. Der aktuelle Prüfbuild unterstützt nur 70, 75, 80, 90 und 100 %. Beim ersten instabilen Kontakt abbrechen.
+3. Vor Festlegung einer Haltestufe alle vier Kanäle, Spannungs- und Temperaturbereich, Vibration, Erwärmung und Lastbetrieb prüfen. Die bisherige Strommessung belegt keine bestimmte Temperaturreduktion.
+4. Direkten VS-Code-SWD-Flash und Debug-Attach, Cerbo-Oberfläche und gemischten Bus mit Dimmer prüfen. Offene Einzelprüfungen stehen im folgenden Verlauf.
 
 ## K1 · PWM-Prüfstand 0.1.3-bench · kein Release
 
@@ -16,7 +34,7 @@ Rev. 0.21, K1 ohne Last, 12 V. Bestückung nach Projektunterlagen TE PE014005, 5
 | 70 % | 20–21 mA | 240–252 mW | 108–120 mW | 132–144 mW |
 
 - Zweite Messreihe am selben Muster mit erneut bestätigten 12 V und 11 mA Ruhestrom. Alle vier zuvor aktiven Ausgänge vor dem Test ausgeschaltet. Gegenüber dem Mehrverbrauch bei 100 % (252 mW) spart 75 % rund 43–48 % und 70 % rund 52–57 %. Der Gesamtverbrauch der Karte mit K1 sank bei 70 % um rund 34–38 %. Die Bereiche folgen aus der Netzteilanzeige.
-- Prüfimage der zweiten Messreihe mit LDIMG-SHA256 8effe50cb8c991e88edc37b3e455622e7fdde8884a23bafb4573cfc624c822c2. Auslösung per ST-LINK. Bei 75 % und 70 % je 104000 High- und 100000 Low-Abtastungen, keine gemeldeten verpassten Vergleichsereignisse. CAN-Rückmeldung nach jeweils rund 5,2 s wieder aus. Mechanisches Halten und Geräusche für diese beiden Stufen unbestätigt. Keine Temperaturmessung. Reguläre 0.1.2-dev bytegleich, elf Hosttests bestanden, per CAN wiederhergestellt und per SWD geprüft. Startoption off und alle Ausgänge Low.
+- Prüfimage der zweiten Messreihe mit LDIMG-SHA256 8effe50cb8c991e88edc37b3e455622e7fdde8884a23bafb4573cfc624c822c2. Auslösung per ST-LINK. Bei 75 % und 70 % je 104000 High- und 100000 Low-Abtastungen, keine gemeldeten verpassten Vergleichsereignisse. CAN-Rückmeldung nach jeweils rund 5,2 s wieder aus. Für 70 % hat der Anwender sauberes Halten bestätigt. Für 75 % liegt nur die Stromangabe vor. Keine elektrische Kontaktüberwachung. Keine Temperaturmessung. Reguläre 0.1.2-dev bytegleich, elf Hosttests bestanden, per CAN wiederhergestellt und per SWD geprüft. Startoption off und alle Ausgänge Low.
 
 - Bei 80 % sank die Gesamtaufnahme gegenüber 100 % um 25 %, der Mehrverbrauch gegenüber Ruhe um rund 38 %. Die Eingangsmessung enthält auch Wandlerverluste, Anzeigen und MCU-Aktivität. Keine direkte Aussage über die Spulenverlustleistung.
 - Drei saubere Ein- und Ausschaltvorgänge laut Anwender im ersten Durchlauf. COM9 ließ sich öffnen, lieferte aber keine Antwort und der RX-Zähler blieb unverändert. Auslösung per ST-LINK über das RAM-Testfeld. Nach Korrektur des Timerstarts und der Rücklesezeit für das Testfeld bei allen drei Stufen jeweils 104000 High-Abtastungen und bei 90/80 % jeweils 100000 Low-Abtastungen. Keine verpassten Vergleichsereignisse gemeldet. PGN 127501 jeweils ein und nach rund 5,2 s aus. PB12 bis PB15 danach Low.
@@ -57,7 +75,7 @@ Rev. 0.21, K1 ohne Last, 12 V. Bestückung nach Projektunterlagen TE PE014005, 5
 - [x] [Shell an J9](README.md#uart-prüfstand-012-dev--j9) mit geräteseitigem Echo, acht Verlaufseinträgen, Cursor, Tab, Abbruch, ch, can und version. start off und start last nutzen dieselbe Speicherfunktion wie CAN. Station 1.14.0 enthält das Debug-Paket. Standardpaket und Bootloader bleiben 0.1.0.
 - [x] Je neun Hosttests mit und ohne UART bestanden, darunter Tests für Eingabefehler, Verlauf, Bearbeiten, Schalten und EEPROM. CAN-Update mit dem Debug-Image simuliert. Laufzeitadressen der Startprüfung im ELF verglichen.
 - [x] Shell und Startoption am Prüfstand laut Rückmeldung erfolgreich getestet.
-- [ ] Isolierter Prüfbus mit 250 kbit/s. Bank und Adresse mit can prüfen, UART-Schaltvorgang in PGN 127501 beobachten, anschließend PGN 127502 senden und Sollwert, Kontakt sowie Rückmeldung vergleichen. Bei Busausfall Zustand prüfen. Erster CAN-Updateversuch erfolgreich, siehe Prüfprotokoll oben. Unterbrechungstest mit BTN4 bis zur Bestückung zurückstellen.
+- [ ] Isolierter Prüfbus mit 250 kbit/s. Bank und Adresse mit can prüfen, UART-Schaltvorgang in PGN 127501 beobachten, anschließend PGN 127502 senden und Sollwert, Kontakt sowie Rückmeldung vergleichen. Bei Busausfall Zustand prüfen. Erster CAN-Updateversuch erfolgreich, siehe Prüfprotokoll oben. Abbruch und Wiederherstellung ohne Taster bestanden. BTN4-Test optional.
 
 ## UART-Prüfstand nach Firmware 0.1.0
 
@@ -77,7 +95,7 @@ Rev. 0.21, K1 ohne Last, 12 V. Bestückung nach Projektunterlagen TE PE014005, 5
 
 - [x] Ausgangspunkt df63190, Branch feature/relay-0.1.0. Hardwarestand f05033a. Vorlage CAN LED-Dimmer d291fc8 für A/B-Speicher, Bootloader und Updatewerkzeug. NMEA2000-STM32 als Submodul und in tools/ci/nmea2000.ref auf df43632a74efa7e46b3ad826c097bfc5a4954ad5 festgelegt. Kein Bibliotheks-Fork und keine Änderung am Dimmer.
 - [x] CubeMX2 mit HAL2, 8-MHz-HSE und 144 MHz Systemtakt. Gegenüber dem Entwurf 250 statt 500 kbit/s. GPIO- und HSE-Korrekturen in generated/hal/mx_gpio_default.c und mx_rcc.c manuell ergänzt. Relais PB12 bis PB15 aktiv High. BTN1 bis BTN4 an PA8, PA9, PB2, PB10 aktiv Low. 30 ms Entprellung. Pro Druck einmal umschalten. BTN4 beim Reset reserviert für Recovery.
-- [x] Heartbeat PA7, Fehler PA6 bei fehlender CAN-Bereitschaft oder Speicherfehler. FDCAN1 PA11/PA12, Standby PA10. Bus-off löst eine Neuinitialisierung mit einer Sekunde Wartezeit aus. Der Schaltzustand bleibt bestehen. Taster funktionieren lokal. Keine Bluetooth-, Dimm- oder PWM-Funktion.
+- [x] Heartbeat PA7, Fehler PA6 bei fehlender CAN-Bereitschaft oder Speicherfehler. FDCAN1 PA11/PA12, Standby PA10. Bus-off löst eine Neuinitialisierung mit einer Sekunde Wartezeit aus. Der Schaltzustand bleibt bestehen. Tasterlogik im Hosttest geprüft. Keine Bluetooth-, Dimm- oder PWM-Funktion.
 - [x] NMEA-Gerät mit vier binären Kanälen, Produkt 2002, bevorzugter Adresse 41, Bank 1 und LEN 1. Hersteller 2042 und aus der UID abgeleitete 21-Bit-Nummer wie beim Dimmer für Tests. Keine garantierte Eindeutigkeit. PGN 127502, 127501, 127500 sowie Adressverwaltung und Heartbeat über die gemeinsame Bibliothek.
 - [x] M24C04 an PB6/PB7, 100 kHz und Basisadresse 0x50. Zwei 256-Byte-Slots mit CRC und Commit-Marker. Leseabschnitte maximal 128 Byte wegen 20-ms-HAL-Timeout. NMEA-Einstellungen nach zehn Sekunden Ruhe. Startoption für alle Kanäle wie beim Dimmer über PGN 126720, Schema 1, Op 10/11. 1 bedeutet Aus, 0 bedeutet letzter Wert. Standard Aus. Letzte Zustände nach zwei Sekunden Ruhe. Bei ungültigem Speicher startet die Karte aus. Speicherfehler sperren weitere Schreibversuche bis zum Reset.
 - [x] Bootloader 0.1.0 ab 0x08000000, UID-Datensatz ab 0x0800FFE0, Manifest ab 0x08010000, App 0.1.0 ab 0x08012000. Bootloader und App verwenden dieselbe Seriennummer. CAN-Schema 2 über PGN 61184 und 126720, Hardwarefeld 2, Produkt 0x524C0021. CRC32, Blockprüfung, Wiederholung, Commit zuletzt. Kein Dual-Image-Rollback. Nach abgebrochenem Löschen oder Schreiben kann ein erneutes Update nötig sein.
