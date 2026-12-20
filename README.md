@@ -65,9 +65,23 @@ Die BIN im Release ist eine **ungebundene Stationsvorlage**. Nur die Station erg
 
 ## Cerbo GX
 
-Am Testplatz mit Venus OS v3.85 und dbus-n2k-dimmer v1.14 den Treiber als switch auf die passende CAN-Schnittstelle mit 250 kbit/s einstellen. Der Treiber legt die Ausgänge standardmäßig als Dimmer an. Für die Relaiskarte in /data/setupOptions/dbus-n2k-dimmer/config die vorhandenen EXTRA-Argumente beibehalten und für jeden Kanal **--relay-channel NAME:KANAL** ergänzen. NAME durch den 16-stelligen hexadezimalen NMEA-NAME der jeweiligen Karte aus dem Address Claim ersetzen. Die Kanalnummern 0 bis 3 entsprechen K1 bis K4. Der NAME bleibt bei einem Adresswechsel erhalten.
+Auf dem Testplatz läuft Venus OS v3.85 mit dem lokalen Treiberskript dbus-n2k-dimmer 1.15-dev. Es erkennt CAN Relay über Hersteller 2042, Produkt 2002 und Modellbezeichnung. Beim Dimmer bleibt die bisherige Erkennung erhalten. Der Treiber bietet die Relais als Ein/Aus-Schalter an. Settings/CustomName speichert den Kanalnamen am GX. Settings/StartupState gilt für die gesamte Karte, 0 bedeutet Aus und -1 letzter Wert. Die Karte speichert diese Startoption über CAN im EEPROM.
 
-Vor Änderungen die Konfiguration sichern. Mit **svc -t /service/dbus-n2k-dimmer** den Treiber neu starten. Nach der Erkennung sammelt der Treiber acht Sekunden lang die Kanäle. Für jeden SwitchableOutput müssen Settings/Type den Wert 1 und Settings/ValidTypes den Wert 2 haben. Vor Tests mit Last jeden Ausgang einzeln prüfen. Eine D-Bus- oder CAN-Rückmeldung ersetzt keine Kontaktmessung.
+Das Paket v1.14 erfordert noch vier manuelle --relay-channel-Einträge unter EXTRA in /data/setupOptions/dbus-n2k-dimmer/config. Pro Kanal den 16-stelligen hexadezimalen NMEA-NAME des Gerätes und die Nummer 0 bis 3 mit Doppelpunkt verbinden. Der Entwicklungsstand ist lokal installiert, ein Paketupdate kann ihn überschreiben. Vor Änderungen die Konfiguration sichern. Nach einem Neustart von dbus-n2k-dimmer die Kanalerkennung abwarten. Unter SwitchableOutput müssen Settings/Type den Wert 1 und Settings/ValidTypes den Wert 2 haben.
+
+## Spulenversuch K1 · separater Build
+
+Nur am lastfreien Prüfstand, mit Startoption off und allen Kanälen aus. Der normale Build enthält die Versuchsfunktion nicht. Den separaten Build in einer Umgebung mit der ARM-Toolchain erstellen.
+
+~~~powershell
+cmake --preset relay_coil
+cmake --build --preset relay_coil
+python tools/package.py --coil
+~~~
+
+Die LDIMG unter build/v0.1.3-bench ist nur für diese Versuche vorgesehen. Bei diesem Build ist das Aktivieren von start last gesperrt. Vorher mit der normalen App off all und start off ausführen. Die UART-Befehle **coil 100**, **coil 90** und **coil 80** starten je einen Versuch mit K1. **coil** zeigt die Zähler, **off all** beendet den Versuch. Alternativ kann ein Debugger im laufenden Programm das RAM-Symbol coil_bench_request mit 0x4B315000 plus Prozentwert beschreiben. Die Adresse ausschließlich aus dem passenden ELF bestimmen. Während der Messung keine weiteren Schaltbefehle senden.
+
+Der Ausgang zieht 200 ms voll an. Der Timer erzeugt anschließend über GPIO-Interrupts für 5 s eine Halteansteuerung mit nominell 20 kHz. Bei 100 Prozent bleibt der Ausgang durchgehend High. Die abgetasteten GPIO-Pegel und die Sollwerte über CAN geben keine Auskunft über Kontaktkraft und Spulentemperatur. Nach Abschluss wieder die normale UART-App verwenden. Ergebnisse im [Prüfprotokoll](STATUS.md).
 
 ## CAN und Startverhalten
 

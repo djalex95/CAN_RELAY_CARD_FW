@@ -2,12 +2,30 @@
 
 Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Release. Die Geräteabnahme steht aus. [Bedienung, Build und Recovery](README.md) · [GitHub-Release](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.0)
 
-## Cerbo-Testplatz · Venus OS v3.85
+## K1 · PWM-Prüfstand 0.1.3-bench · kein Release
+
+Rev. 0.21, K1 ohne Last, 12 V. Bestückung nach Projektunterlagen TE PE014005, 5 V, 125 Ohm, 200 mW. Nennwerte laut [Datenblatt](https://datasheet.octopart.com/PE014005-TE-Connectivity-datasheet-38007686.pdf). Tatsächliche Spulentemperatur, Kontaktkraft und Stromverlauf wurden nicht gemessen. 200 ms Vollansteuerung, dann 5 s bei nominell 20 kHz. Strom am Netzteil durch den Anwender abgelesen.
+
+| K1 | Strom gesamt | Leistung gesamt | Mehrleistung gegenüber Ruhe | Ersparnis gegenüber 100 % |
+|---|---:|---:|---:|---:|
+| aus | 11 mA | 132 mW | – | – |
+| 100 % | 32 mA | 384 mW | 252 mW | – |
+| 90 % | 28 mA | 336 mW | 204 mW | 48 mW |
+| 80 % | 24 mA | 288 mW | 156 mW | 96 mW |
+
+- Bei 80 % sank die Gesamtaufnahme gegenüber 100 % um 25 %, der Mehrverbrauch gegenüber Ruhe um rund 38 %. Die Eingangsmessung enthält auch Wandlerverluste, Anzeigen und MCU-Aktivität. Keine direkte Aussage über die Spulenverlustleistung.
+- Drei saubere Ein- und Ausschaltvorgänge laut Anwender im ersten Durchlauf. COM9 ließ sich öffnen, lieferte aber keine Antwort und der RX-Zähler blieb unverändert. Auslösung per ST-LINK über das RAM-Testfeld. Nach Korrektur des Timerstarts und der Rücklesezeit für das Testfeld bei allen drei Stufen jeweils 104000 High-Abtastungen und bei 90/80 % jeweils 100000 Low-Abtastungen. Keine verpassten Vergleichsereignisse gemeldet. PGN 127501 jeweils ein und nach rund 5,2 s aus. PB12 bis PB15 danach Low.
+- Für die Serienentscheidung alle vier Kanäle mit Kontaktüberwachung, Spulenstrom, Temperatur bis zum Beharrungszustand, Versorgungstoleranzen, Vibration und Abschaltverhalten prüfen. [TE-Hinweise zur Spulenleistungsreduzierung](https://www.te.com/en/products/relays-and-contactors/electromechanical-relays/intersection/dc-relay-coil-power-reduction-options.html) beachten. 80 % ist ein Messpunkt ohne Freigabe. Taster laut Anwender optional. Lastversuch offen.
+- [x] CAN-Abbruch bei 7936 von 26120 Byte ohne FINISH und ohne ABORT. Nach Reset BOOT_WAIT, Image ungültig, GPIOB für alle Relais Low. Wiederherstellung der 0.1.2-dev in 5,2 s ohne BTN4 mit anschließendem SWD-Vergleich.
+- [x] Lokales Treiberskript 1.15-dev auf Venus OS v3.85 getestet. Bei leerem EXTRA automatische Erkennung aller vier Schalter, Type 1 und ValidTypes 2. Gemeinsame Startoption am GX von 0 auf -1 und zurück, temporärer K1-Name entfernt. Namen bleiben GX-lokal. Sicherung von Skript und Konfiguration im Ordner before-auto-20261220-013622 unter /data/setupOptions/dbus-n2k-dimmer. Kein Paket-Release.
+- [x] Reguläre UART-App nochmals gebaut. Elf Tests bestanden. Das Stationspaket für 0.1.2-dev blieb bytegleich. Nach der Messreihe reguläre 0.1.2-dev per CAN wiederhergestellt und über SWD verifiziert. Alle vier Ausgänge aus, Startoption off.
+
+## Cerbo-Testplatz · Venus OS v3.85 · bisherige Konfiguration 1.14
 
 - [x] dbus-n2k-dimmer v1.14 auf can8 mit 250 kbit/s. Vorher wurden alle vier Kanäle als Dimmer angelegt. Bestehende Konfiguration unter /data/setupOptions/dbus-n2k-dimmer/ gesichert (config.before-relay-20261220-013052). In config nur EXTRA um vier --relay-channel-Argumente für den NMEA-NAME des Musters ergänzt. Treiberdienst neu gestartet.
 - [x] Produkt CAN Relay, DeviceInstance 53, Connected 1. Für alle vier Kanäle Settings/Type 1 und Settings/ValidTypes 2. Über D-Bus jeden Ausgang einzeln eingeschaltet und ausgeschaltet. State/Status wechselte jeweils von 0/0 auf 1/9 und zurück. Unabhängige PCAN-Aufzeichnung von PGN 127501 ergab 01 00 04 00 10 00 40 00 hex als Folge der Zustandsbytes. Abschließend alle vier Ausgänge aus, GPIOB IDR und ODR für PB12 bis PB15 Low, Startoption off.
 - [x] Lokal 233 Treiber- und 140 Codec-Prüfungen ohne Fehler. [Einrichtung weiterer Karten](README.md#cerbo-gx).
-- [ ] Darstellung im grafischen Switch-Panel und Kontaktfunktion separat prüfen. Die Zuordnung gilt für dieses Muster. Weitere Geräte benötigen eigene Einträge.
+- [ ] Darstellung im grafischen Switch-Panel und Kontaktfunktion separat prüfen. Mit Treiber 1.14 gilt die manuelle Zuordnung nur für dieses Muster. Ab 1.15-dev automatische Zuordnung.
 
 ## CAN am Muster · 0.1.2-dev
 
@@ -86,8 +104,8 @@ Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Rel
 ## Ersttest ohne angeschlossene Lasten
 
 1. [ ] ST-LINK mit NRST, Profil 2002 / 0.21, alle Taster frei. Flash- und Startprüfung protokollieren. Nach Kaltstart müssen alle Kanäle aus sein.
-2. [ ] Taster einzeln kurz und lang betätigen. Pro Druck genau ein Wechsel. Kanal-LED und Kontakt separat prüfen.
+2. [ ] Optional nach Bestückung Taster einzeln kurz und lang betätigen. Pro Druck genau ein Wechsel. Kanal-LED und Kontakt separat prüfen.
 3. [x] Adresse, Produkt und Schaltbefehle auf isoliertem Bus geprüft. PGN 127502 mit 01 FD FF FF FF FF FF FF schaltet nur Kanal 1 ein, 01 FC FF FF FF FF FF FF wieder aus. PGN 127501 für alle vier Kanäle bestätigt.
 4. [ ] Zusätzlich zum PCAN-Ausfall die Leitung trennen, lokal umschalten und wieder verbinden. Adresskonflikt und Wiederanmeldung prüfen.
 5. [ ] startup last setzen, Kanäle 1 und 3 einschalten, drei Sekunden warten, Versorgung neu starten. Anschließend startup off setzen und Neustart wiederholen. EEPROM-Fehler und Unterbrechung beim Speichern prüfen.
-6. [ ] CAN-Update mit dem Release-Image durchführen. Übertragung im zweiten Lauf unterbrechen, mit BTN4 neu starten und das Image erneut senden. Prüfen, dass alle Ausgänge im Bootloader aus bleiben. Danach Version, Startoption und Taster nochmals prüfen.
+6. [x] CAN-Update mit 0.1.2-dev unterbrochen und nach Reset ohne Taster wiederhergestellt. Test mit finalem Release-Image bei Freigabe wiederholen.

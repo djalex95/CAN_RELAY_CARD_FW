@@ -1,7 +1,10 @@
 #include "relay.h"
 #include "boot_shared.h"
 #define KEY_START 3u
-#ifdef RELAY_UART
+#ifdef RELAY_COIL_BENCH
+#define APP_TEXT "0.1.3-bench"
+#define APP_VERSION 0x103u
+#elif defined(RELAY_UART)
 #define APP_TEXT "0.1.2-dev"
 #define APP_VERSION 0x102u
 #else
@@ -93,6 +96,9 @@ static bool store_start(Relay *r)
 
 bool relay_set_start(Relay *r, bool restore)
 {
+#ifdef RELAY_COIL_BENCH
+    if (restore) return false;
+#endif
     bool before = r->restore;
     r->restore = restore;
     if (store_start(r)) return true;

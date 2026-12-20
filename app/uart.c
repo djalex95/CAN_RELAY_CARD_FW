@@ -40,7 +40,11 @@ void uart_start(void)
     GPIOA->PUPDR = (GPIOA->PUPDR & ~(3u<<6)) | (1u<<6);
     USART2->CR1 |= USART_CR1_UE|USART_CR1_RE|USART_CR1_TE|USART_CR1_RXNEIE;
     NVIC_EnableIRQ(USART2_IRQn);
+#ifdef RELAY_COIL_BENCH
+    enqueue("CAN Relay 0.1.3-bench UART ready | K1 unloaded only\r\n" PROMPT);
+#else
     enqueue("CAN Relay 0.1.2-dev UART ready | help\r\n" PROMPT);
+#endif
 }
 
 void uart_poll(Relay *r)

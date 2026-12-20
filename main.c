@@ -1,5 +1,8 @@
 #include "main.h"
 #include "relay.h"
+#ifdef RELAY_COIL_BENCH
+#include "coil_bench.h"
+#endif
 #ifdef RELAY_UART
 #include "console.h"
 #endif
@@ -28,6 +31,9 @@ static bool output(void *ctx, uint8_t ch, bool on, uint8_t duty)
 {
     (void)ctx;
     if (ch >= 4 || duty != 100) return false;
+#ifdef RELAY_COIL_BENCH
+    if (ch == 0) coil_cancel();
+#endif
     GPIOB->BSRR = 1u << ((on ? 12u : 28u) + ch);
     return true;
 }
@@ -95,6 +101,9 @@ static void message(void *ctx, const n2k_message *m)
 
 static void enter_bootloader(void)
 {
+#ifdef RELAY_COIL_BENCH
+    coil_cancel();
+#endif
     GPIOB->BSRR = 0xf0000000u;
     uint32_t start = HAL_GetTick();
     while ((card.node.tx_count || n2k_hal2_tx_pending(can)) && HAL_GetTick()-start < 300u)
@@ -126,6 +135,9 @@ int main(void)
     uint32_t previous = HAL_GetTick();
     for (;;) {
         uint32_t now = HAL_GetTick();
+#ifdef RELAY_COIL_BENCH
+        coil_poll(&card);
+#endif
         bool ready = bus(now);
         if (card.enter) enter_bootloader();
 #ifdef RELAY_UART

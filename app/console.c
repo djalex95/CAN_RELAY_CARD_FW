@@ -1,8 +1,14 @@
 #include "console.h"
+#ifdef RELAY_COIL_BENCH
+#include "coil_bench.h"
+#endif
 #include <stdio.h>
 #include <string.h>
 
 static const char help[] =
+#ifdef RELAY_COIL_BENCH
+    "coil [100|90|80] K1 unloaded only, 5.2s | start last disabled\r\n"
+#endif
     "stat | status | can | version | start [off|last] (persistent)\r\n"
     "ch N on|off|toggle | on N | off N | toggle N | off all (N=1..4)\r\n"
     "history | clear | help | ?    Arrows, Tab, Ctrl-A/E/U/C\r\n";
@@ -13,6 +19,21 @@ static void execute(Console *c, Relay *r, char *out, size_t size)
     char *s = c->line;
     for (char *p=s; *p; ++p)
         if (*p>='A' && *p<='Z') *p += 'a'-'A';
+#ifdef RELAY_COIL_BENCH
+    if (!strcmp(s,"coil")) {
+        coil_report(out,size);
+        return;
+    }
+    if (!strcmp(s,"coil 100") || !strcmp(s,"coil 90") || !strcmp(s,"coil 80")) {
+        unsigned duty = s[5]=='1' ? 100 : s[5]=='9' ? 90 : 80;
+        snprintf(out,size,"%s\r\n",coil_begin(r,duty) ? "K1 test started" : "ERR check off/start/EEPROM");
+        return;
+    }
+    if (!strcmp(s,"start last")) {
+        snprintf(out,size,"ERR disabled on bench\r\n");
+        return;
+    }
+#endif
     if (!strcmp(s,"help") || !strcmp(s,"?")) {
         snprintf(out,size,"%s",help);
         return;

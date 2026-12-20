@@ -11,11 +11,12 @@ root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root/"bootloader/tools"))
 from can_update import parse_image, check_target
 
-uart = sys.argv[1:] == ["--uart"]
+bench = sys.argv[1:] == ["--coil"]
+uart = bench or sys.argv[1:] == ["--uart"]
 if sys.argv[1:] and not uart:
-    raise SystemExit("usage: package.py [--uart]")
-label = "0.1.2-dev" if uart else "0.1.0"
-src = root / "build" / ("relay_uart" if uart else "release_GCC_STM32C552CET6")
+    raise SystemExit("usage: package.py [--uart|--coil]")
+label = "0.1.3-bench" if bench else "0.1.2-dev" if uart else "0.1.0"
+src = root / "build" / ("relay_coil" if bench else "relay_uart" if uart else "release_GCC_STM32C552CET6")
 dest = root / "build" / ("v"+label)
 dest.mkdir(exist_ok=True)
 elf = src / "can_relay_card.elf"
@@ -28,7 +29,7 @@ raw = (src / "relay.bin").read_bytes()
 sp, pc = struct.unpack_from("<II", raw)
 product = 0x524c0021
 version = 0x100
-app_version = 0x102 if uart else version
+app_version = 0x103 if bench else 0x102 if uart else version
 if (b"UART ready" in raw) != uart or label.encode() not in raw:
     raise ValueError("Wrong firmware variant")
 if not (0x20000000 <= counter < sp <= 0x20020000 and pc & 1 and
