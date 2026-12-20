@@ -7,7 +7,7 @@
 
 static const char help[] =
 #ifdef RELAY_COIL_BENCH
-    "coil [100|90|80] K1 unloaded only, 5.2s | start last disabled\r\n"
+    "coil [100|90|80|75|70] K1 unloaded only, 5.2s | start last disabled\r\n"
 #endif
     "stat | status | can | version | start [off|last] (persistent)\r\n"
     "ch N on|off|toggle | on N | off N | toggle N | off all (N=1..4)\r\n"
@@ -24,8 +24,13 @@ static void execute(Console *c, Relay *r, char *out, size_t size)
         coil_report(out,size);
         return;
     }
-    if (!strcmp(s,"coil 100") || !strcmp(s,"coil 90") || !strcmp(s,"coil 80")) {
-        unsigned duty = s[5]=='1' ? 100 : s[5]=='9' ? 90 : 80;
+    if (!strncmp(s,"coil ",5)) {
+        const char *arg = s+5;
+        unsigned duty;
+        if (!strcmp(arg,"100")) duty = 100;
+        else if (strlen(arg)==2 && arg[0]>='0' && arg[0]<='9' && arg[1]>='0' && arg[1]<='9')
+            duty = (unsigned)((arg[0]-'0')*10 + arg[1]-'0');
+        else goto invalid;
         snprintf(out,size,"%s\r\n",coil_begin(r,duty) ? "K1 test started" : "ERR check off/start/EEPROM");
         return;
     }
