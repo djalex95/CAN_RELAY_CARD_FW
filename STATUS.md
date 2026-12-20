@@ -2,12 +2,20 @@
 
 Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Release. Die Geräteabnahme steht aus. [Bedienung, Build und Recovery](README.md) · [GitHub-Release](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.0)
 
+## VS Code und CAN-Prüfstand
+
+- [x] Anwender bestätigt die Tests der 0.1.2-dev. UART und Startverhalten am Muster erprobt. Taster und Lastbetrieb bleiben offen.
+- [x] Ordner CAN_RELAY_FW im lokalen LED_DIMMER_FW-Workspace ergänzt. [Entwicklungsablauf](README.md#entwicklung-in-vs-code) mit UART-Build, SWD-App-Update, Debug-Attach, CAN-Info, Startoption, Schaltstatus und CAN-Update. Release und Produktionspaket unverändert.
+- [x] UART-Build erzeugt dieselbe Paketprüfsumme wie Station 1.14.0. Geprüft wurden SWD-Schreibbereich und Ablehnung von falschem Bootloader, UID oder CRC am simulierten Ziel sowie die Dekodierung von PGN 127501.
+- [ ] Erster direkter SWD-Flash und Debug-Attach am Gerät stehen aus. Nach Reset version und stat prüfen.
+- [ ] PCAN-USB an PCAN_USBBUS1 erkannt. Beim ersten Versuch war die Karte laut Anwender noch nicht angeschlossen. Keine Frames, Buswarnung bei der Adressabfrage. Nach Anschluss zuerst CAN Info, dann Schaltstatus und Startoption prüfen.
+
 ## Interaktive UART-Shell 0.1.2-dev · lokaler Prüfstand
 
 - [x] Am Muster mit 0.1.1-dev wurden die UART-Befehle und das Schalten der Relais vom Anwender bestätigt. Die Einzelprüfung der Kontakte und LEDs bleibt offen.
 - [x] [Shell an J9](README.md#uart-prüfstand-012-dev--j9) mit geräteseitigem Echo, acht Verlaufseinträgen, Cursor, Tab, Abbruch, ch, can und version. start off und start last nutzen dieselbe Speicherfunktion wie CAN. Station 1.14.0 enthält das Debug-Paket. Standardpaket und Bootloader bleiben 0.1.0.
 - [x] Je neun Hosttests mit und ohne UART bestanden, darunter Tests für Eingabefehler, Verlauf, Bearbeiten, Schalten und EEPROM. CAN-Update mit dem Debug-Image simuliert. Laufzeitadressen der Startprüfung im ELF verglichen.
-- [ ] Ohne Last per SWD programmieren, Schritt 8 beobachten. Shell und Kontakte K1 bis K4 einzeln prüfen. Startoption last mit drei Sekunden Wartezeit und Kaltstart testen. Danach off all und start off.
+- [x] Shell und Startoption am Prüfstand laut Rückmeldung erfolgreich getestet.
 - [ ] Isolierter Prüfbus mit 250 kbit/s. Bank und Adresse mit can prüfen, UART-Schaltvorgang in PGN 127501 beobachten, anschließend PGN 127502 senden und Sollwert, Kontakt sowie Rückmeldung vergleichen. Bei Busausfall Zustand prüfen. CAN-Update erst nach erfolgreichem Bustest und mit verfügbarem SWD-Zugang testen. Unterbrechungstest mit BTN4 bis zur Bestückung zurückstellen.
 
 ## UART-Prüfstand nach Firmware 0.1.0

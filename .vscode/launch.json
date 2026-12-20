@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Relais | Laufende UART-App debuggen (Attach)",
+            "type": "stlinkgdbtarget",
+            "request": "attach",
+            "origin": "snippet",
+            "cwd": "${workspaceFolder}",
+            "serverReset": "none",
+            "imagesAndSymbols": [
+                {
+                    "symbolFileName": "${workspaceFolder}/build/relay_uart/bootloader/RelayBoot.elf"
+                },
+                {
+                    "symbolFileName": "${workspaceFolder}/build/relay_uart/can_relay_card.elf"
+                }
+            ]
+        }
+    ]
+}

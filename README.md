@@ -2,6 +2,28 @@
 
 Test-Firmware 0.1.0 für die vier Relais des STM32C552CET6 mit 8-MHz-Quarz. App und CAN-Bootloader verwenden dieselbe NMEA2000-STM32-Bibliothek wie der CAN LED-Dimmer. Bluetooth ist nicht enthalten. [Arbeitsstand und Prüfplan](STATUS.md).
 
+## Entwicklung in VS Code
+
+Den Ordner **CAN_RELAY/fw** zum Workspace hinzufügen oder separat öffnen. Im gemeinsamen Workspace mit dem Dimmer unter **Terminal → Aufgabe ausführen** gezielt nach **Relais** suchen. Vor dem Flashen den Tasknamen prüfen, da der Dimmer einen eigenen Flash-Task hat. Für die Relaiskarte das CMake-Preset **relay_uart** wählen. Die Aufgaben verwenden es automatisch.
+
+| Aufgabe im Menü Relais | Funktion |
+|---|---|
+| UART bauen und testen | UART-App bauen, Hosttests und simuliertes CAN-Update ausführen, ohne Gerät |
+| SWD bauen + App flashen | Nach erfolgreichem Build mit genau einem ST-LINK und NRST die App schreiben, zurücklesen und neu starten |
+| CAN Info | Per PCAN-USB Gerätekennung und Version abfragen |
+| CAN Startoption lesen | EEPROM-Startoption über CAN abfragen |
+| CAN Schaltstatus anzeigen | PGN 127501 aller Sender mit Adresse, Bank und K1 bis K4 anzeigen. Strg+C beendet die Anzeige |
+| CAN bauen + App flashen | Nach erfolgreichem Build die LDIMG mit dem CAN-Bootloader übertragen |
+
+Für die Erstprogrammierung und Bootloader-Recovery weiter das Produktionstool verwenden. Der SWD-Task benötigt STM32CubeProgrammer im Standardpfad und den bereits UID-gebundenen Relais-Bootloader 0.1.0. Er prüft Chip, Speichergröße, Bankzuordnung, Bootloader und UID. Er schreibt ab 0x08010000 einschließlich Manifest, prüft Bootloader und geschriebene Daten durch Rücklesen und fordert einen Reset an. Anschließend den Start per UART mit version und stat prüfen. Die lokale Bildprüfung **python tools/flash_app.py** greift ohne --flash auf kein Gerät zu. Der Debug-Eintrag **Relais | Laufende UART-App debuggen (Attach)** setzt passende lokale ELF-Dateien voraus.
+
+### Erster CAN-Test ohne Last
+
+1. Relaiskarte und PCAN-USB auf einem eigenen, beidseitig terminierten Prüfbus verbinden. Klassisches CAN mit 250 kbit/s. Für die PCAN-Aufgaben den PEAK-Treiber und python-can installieren.
+2. **CAN Info** ausführen. App 0.1.2, Bootloader 0.1.0 und die tatsächlich beanspruchte Adresse prüfen.
+3. **CAN Schaltstatus anzeigen** starten. Per UART **ch 1 on** und **ch 1 off** senden. Bei Standardkonfiguration für Adresse 41 und Bank 1 den Wechsel von K1 verfolgen. Kontakt separat prüfen. Mit K2 bis K4 wiederholen. Die Anzeige liest die ersten vier Kanäle aller Schaltbanken, daher Sender und Bank beachten.
+4. Anzeige beenden. **CAN Startoption lesen** mit **stat** vergleichen. Danach PGN 127502 von einem zweiten Teilnehmer testen. Vor dem ersten CAN-Update die eindeutige Gerätezuordnung prüfen und SWD für die Wiederherstellung bereithalten.
+
 ## UART-Prüfstand 0.1.2-dev · J9
 
 Die Taster SW1 bis SW4 sind am ersten Muster noch unbestückt. Die separate Debug-App ermöglicht den Relaistest ohne Taster. Der Bootloader bleibt 0.1.0. In Campertronic Produktion 1.14.0 im Adminmodus unter Entwicklerprogrammierung das Profil 2002 / Rev. 0.21 wählen und Debug aktivieren. Vor dem Programmieren FW 0.1.2 DEBUG und Boot 0.1.0 prüfen. Ohne Debug bleibt das veröffentlichte 0.1.0-Paket ohne Schaltkonsole ausgewählt.

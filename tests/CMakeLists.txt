@@ -24,6 +24,8 @@ if(RELAY_UART)
     target_compile_definitions(relay_sim PRIVATE RELAY_UART=1)
 endif()
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_test(NAME can_status COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/test_can_status.py")
+add_test(NAME app_swd COMMAND Python3::Interpreter "${CMAKE_CURRENT_SOURCE_DIR}/test_flash_app.py")
 add_test(NAME can_update COMMAND Python3::Interpreter
     "${CMAKE_CURRENT_SOURCE_DIR}/update_test.py" $<TARGET_FILE:relay_sim> $<BOOL:${RELAY_UART}>)
 

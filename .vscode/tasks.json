@@ -1,0 +1,126 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Relais | UART bauen und testen",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                "tools/build.ps1",
+                "-Uart"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            }
+        },
+        {
+            "label": "Relais | SWD bauen + App flashen",
+            "type": "process",
+            "command": "python",
+            "args": [
+                "tools/flash_app.py",
+                "--flash"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "dependsOn": "Relais | UART bauen und testen",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "Relais | CAN Info",
+            "type": "process",
+            "command": "python",
+            "args": [
+                "bootloader/tools/can_update.py",
+                "info"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            }
+        },
+        {
+            "label": "Relais | CAN Schaltstatus anzeigen",
+            "type": "process",
+            "command": "python",
+            "args": [
+                "tools/can_status.py"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            }
+        },
+        {
+            "label": "Relais | CAN Startoption lesen",
+            "type": "process",
+            "command": "python",
+            "args": [
+                "bootloader/tools/can_update.py",
+                "startup",
+                "get"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            }
+        },
+        {
+            "label": "Relais | CAN bauen + App flashen",
+            "type": "process",
+            "command": "python",
+            "args": [
+                "bootloader/tools/can_update.py",
+                "flash",
+                "build/v0.1.2-dev/CAN_Relay_2002_rev021_v0.1.2-dev.ldimg"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "dependsOn": "Relais | UART bauen und testen"
+        }
+    ]
+}
