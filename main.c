@@ -150,6 +150,9 @@ int main(void)
     settings_io io = {&ee, n2k_m24c04_read, n2k_m24c04_write};
     n2k_callbacks cb = {can, n2k_hal2_send, output, message, n2k_hal2_cancel};
     if (!relay_init(&card, serial, io, cb, HAL_GetTick())) for (;;) {}
+    /* Boot has already validated this identification record against the UID.
+     * Report the installed version, independent of the manifest minimum. */
+    card.boot_version = *(const volatile uint32_t *)(BOOT_INFO_ADDR + 4u);
     card.image_length = *(volatile uint32_t *)0x08010018u;
 #ifdef RELAY_UART
     uart_start();

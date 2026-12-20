@@ -66,6 +66,7 @@ static void reset(bool application) {
     n2k_callbacks cb = {NULL,send_frame,NULL,message};
     settings_io storage = {NULL,ee_read,ee_write};
     relay_init(&card,123,storage,cb,now);
+    card.boot_version = BOOT_VERSION;
     if (!app) {
         card.node.identity.channels = 0;
         boot_proto_init(&proto,&io,0x9ffa,false,now);

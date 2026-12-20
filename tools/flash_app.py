@@ -15,8 +15,9 @@ sys.path.insert(0, str(ROOT/"bootloader/tools"))
 from can_update import parse_image, check_target, UpdateError
 
 BASE, META, SLOT = 0x08000000, 0x08010000, 0x08012000
-# Production 2002 rev 0.21, boot 0.1.0, excluding the device-specific UID and CRC.
+# Production 2002 rev 0.21, boot 0.1.0 and 0.1.1, excluding the device-specific UID and CRC.
 BOOT_SHA = "7ddbd00c777162e04c449e6c030758c3d4236394e2943be61d957e72d75a6af0"
+BOOT_SHA_011 = "6c2294a31a20e6f056b7fbb5eb21d6263ea36fda9c12a6cab4d9b3b3722694af"
 COMMIT = bytes.fromhex("4c444f4b01000000a55ac33c9669f00f")
 
 
@@ -45,8 +46,8 @@ def validate_target(read):
     require(info[12:14] == b"\x00\x02" and uid not in (bytes(12), b"\xff"*12),
             "Wrong flash size or UID")
     boot = read(BASE, META-BASE)
-    require(hashlib.sha256(boot[:-16]).hexdigest() == BOOT_SHA,
-            "Expected provisioned CAN Relay 0.21 bootloader 0.1.0")
+    require(hashlib.sha256(boot[:-16]).hexdigest() in (BOOT_SHA, BOOT_SHA_011),
+            "Expected provisioned CAN Relay 0.21 bootloader 0.1.0 or 0.1.1")
     require(boot[-16:-4] == uid and boot[-4:] == struct.pack("<I",zlib.crc32(boot[-32:-4])),
             "Relay UID or CRC mismatch")
     return boot

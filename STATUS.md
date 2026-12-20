@@ -1,6 +1,13 @@
 # CAN-Relaiskarte 2002 · Rev. 0.21 · STM32C552CET6
 
-## Entwicklungsstand 0.1.6 · feature/relay-hold-pwm
+## Release 0.1.6 · 20.12.2026
+
+- [GitHub v0.1.6](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.6) für den lastfreien Prüfstand. Standard ohne UART und -dev mit Shell. SWD-Vorlagen mit Bootloader 0.1.1 nur über die lokale Station 1.15.0 mit UID-Bindung programmieren. Die App meldet die installierte Bootloader-Version aus dem Kennungsblock. Beide LDIMG verlangen mindestens 0.1.0 und lassen den Bootloader unverändert.
+- Abweichung vom früheren gleichnamigen lokalen Kandidaten durch die geänderte Versionsabfrage. Finales Standardimage 24392 Byte Nutzdaten, LDIMG-SHA256 2b5ea2662981fef94b41d2297b99d0d2a62cc7aa353a694e35f6b3639ab80780. UART 27256 Byte, LDIMG-SHA256 c662a11185cda6e505c1f3dd9b6dfc4b758b65aab2acda9b4a75d6fbe1b3b3cb. Für weitere Tests die Release-Dateien verwenden.
+- Gemeinsamer Bibliotheksstand f7cd7b1 veröffentlicht. Je 14 Hosttests mit und ohne UART sowie beide CAN-Simulationen bestanden. Bootloader 0.1.1 beim Hosttest mit UID, CRC, Altmanifest, Abbruch und Wiederanlauf geprüft. SWD-Prüfung von 0.1.1 am Zielgerät und Abnahme unter Last stehen aus. Keine Serienfreigabe.
+- [Dimmer 0.2.7 für Rev. 0.5](https://github.com/djalex95/LED_DIMMER_FW/releases/tag/v0.2.7) und [GX-Treiber 1.15](https://github.com/djalex95/dbus-n2k-dimmer/releases/tag/v1.15).
+
+## Vorheriger Entwicklungsstand 0.1.6 · feature/relay-hold-pwm
 
 ### Tastentest und lokaler CAN-Kandidat 0.1.6 · 20.12.2026
 
@@ -9,7 +16,7 @@
 - [x] Lokales CAN-Paket unter build/candidates/CAN_Relay_2002_rev021_v0.1.6_CAN.zip mit [Anleitung](docs/CAN_UPDATE_0.1.6.md), LDIMG ohne UART, Updateclient und SHA256SUMS.txt. Entpackt, Prüfsummen verglichen und mit dem enthaltenen Client auf Adresse 41 im Simulator erfolgreich geflasht.
 - [x] Kandidat 0.1.6 ohne UART aus dem ZIP per PCAN auf 843A6195 installiert. Übertragung 24376 Byte in 5,0 s. PGN 126996 und GX bestätigten 0.1.6, Bootloader 0.1.0 unverändert, gültiges Image, kein ECC-Fehler, Startoption off. Zweiter Tastentest mit 0.1.6 ergab dieselbe Folge aus acht Wechseln ohne Fehlschaltung. Funktion durch Nutzer bestätigt. Dimmer unverändert, alle Ausgänge aus. Diese App bleibt auf dem Muster.
 - [x] Finale ZIP nach Ergänzung der Anleitung nochmals entpackt und simuliert. Image und Updateclient bytegleich mit dem beim Hardwaretest verwendeten Paket. SHA256 des ZIP f8d9a6020f2414abb39024ad78b2a7f1f38740d0198935d7482185e599e718d1, der LDIMG 741d1d161092f4ebaba34c721ee180f0cab2e01cb5891a3eab36d51b5a1ff6c2.
-- [ ] Vor Veröffentlichung NMEA2000-STM32 f7cd7b1 auf dem zugehörigen Remote bereitstellen. GitHub CI lädt diesen Commit direkt. Die neu gebaute SWD-Vorlage enthält durch die Bibliotheksänderung einen anderen Bootloader bei gleicher Versionskennung 0.1.0. Vor einem SWD-Paket dessen Versionierung und Freigabe mit dem lokalen Produktionstool klären. Der CAN-Kandidat ersetzt keinen Bootloader. Keine Freigabe für Lastbetrieb.
+- [x] Inzwischen erledigt. NMEA2000-STM32 f7cd7b1 auf dem zugehörigen Remote bereitgestellt. GitHub CI lädt diesen Commit direkt. Für das SWD-Paket wurde die geänderte Bibliothek im Bootloader durch die Versionsanhebung auf 0.1.1 berücksichtigt. Der CAN-Kandidat ersetzt keinen Bootloader. Keine Freigabe für Lastbetrieb.
 
 ### Cerbo-Trennung und 20 Schaltzyklen · 20.12.2026
 

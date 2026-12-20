@@ -15,7 +15,7 @@ typedef struct {
     uint8_t persisted;
     uint32_t state_changed, image_length;
     uint8_t pending;
-    uint32_t revision, changed;
+    uint32_t revision, changed, boot_version;
 } Relay;
 
 bool relay_init(Relay *, uint32_t serial, settings_io, n2k_callbacks, uint32_t now);

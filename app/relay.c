@@ -134,7 +134,7 @@ void relay_message(Relay *r, const n2k_message *m)
             out.pgn = BOOT_PGN_DATA;
             out.len = 26;
             out.data[7] = BOOT_HW_FLAGS | 1;
-            put32(out.data+8, BOOT_MIN_RELAY);
+            put32(out.data+8, r->boot_version);
             put32(out.data+12, APP_VERSION);
             put32(out.data+16, r->image_length);
             put32(out.data+20, UINT32_MAX);

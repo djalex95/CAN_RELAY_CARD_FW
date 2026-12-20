@@ -40,6 +40,11 @@ class Checks(unittest.TestCase):
             self.assertEqual(link.data,b"payload")
             self.assertTrue(link.reset)
 
+    def test_boot_011(self):
+        link = Fake()
+        with patch.object(app,"BOOT_SHA_011",hashlib.sha256(link.boot[:-16]).hexdigest()):
+            self.assertEqual(app.validate_target(link.read),link.boot)
+
     def test_wrong_device(self):
         for field in ("boot","info","crc"):
             link = Fake()

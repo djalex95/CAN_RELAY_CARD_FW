@@ -22,7 +22,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
-#define BOOT_VERSION 0x00000100u
+#define BOOT_VERSION 0x00000101u
 /* Flash layout, see file header. */
 #define BOOT_FLASH_BASE 0x08000000u
 #define BOOT_META_BASE 0x08010000u

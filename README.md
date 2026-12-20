@@ -1,6 +1,6 @@
 # CAN Relay 2002 · Rev. 0.21
 
-Lokaler Entwicklungsstand 0.1.6 für die vier Relais des STM32C552CET6 mit 8-MHz-Quarz. App und CAN-Bootloader verwenden dieselbe NMEA2000-STM32-Bibliothek wie der CAN LED-Dimmer. Bluetooth ist nicht enthalten. [Arbeitsstand und Prüfplan](STATUS.md).
+[Release 0.1.6](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.6) für die vier Relais des STM32C552CET6 mit 8-MHz-Quarz. App und CAN-Bootloader verwenden dieselbe NMEA2000-STM32-Bibliothek wie der CAN LED-Dimmer. Bluetooth ist nicht enthalten. [Arbeitsstand und Prüfplan](STATUS.md).
 
 ## Spulenansteuerung ab 0.1.4
 
@@ -40,20 +40,18 @@ Den Ordner **CAN_RELAY/fw** zum Workspace hinzufügen oder separat öffnen. Im g
 | CAN Schaltstatus anzeigen | PGN 127501 aller Sender mit Adresse, Bank und K1 bis K4 anzeigen. Strg+C beendet die Anzeige |
 | CAN bauen + App flashen | Nach erfolgreichem Build die LDIMG mit dem CAN-Bootloader übertragen |
 
-Für die Erstprogrammierung und Bootloader-Recovery weiter das Produktionstool verwenden. Der SWD-Task benötigt STM32CubeProgrammer im Standardpfad und den bereits UID-gebundenen Relais-Bootloader 0.1.0. Er prüft Chip, Speichergröße, Bankzuordnung, Bootloader und UID. Er schreibt ab 0x08010000 einschließlich Manifest, prüft Bootloader und geschriebene Daten durch Rücklesen und fordert einen Reset an. Anschließend den Start per UART mit version und stat prüfen. Die lokale Bildprüfung **python tools/flash_app.py** greift ohne --flash auf kein Gerät zu. Der Debug-Eintrag **Relais | Laufende UART-App debuggen (Attach)** setzt passende lokale ELF-Dateien voraus.
+Für die Erstprogrammierung und Bootloader-Recovery weiter das Produktionstool verwenden. Der SWD-Task benötigt STM32CubeProgrammer im Standardpfad und den bereits UID-gebundenen Relais-Bootloader 0.1.0 oder 0.1.1. Er prüft Chip, Speichergröße, Bankzuordnung, Bootloader und UID. Er schreibt ab 0x08010000 einschließlich Manifest, prüft Bootloader und geschriebene Daten durch Rücklesen und fordert einen Reset an. Anschließend den Start per UART mit version und stat prüfen. Die lokale Bildprüfung **python tools/flash_app.py** greift ohne --flash auf kein Gerät zu. Der Debug-Eintrag **Relais | Laufende UART-App debuggen (Attach)** setzt passende lokale ELF-Dateien voraus.
 
 ### Erster CAN-Test ohne Last
 
 1. Relaiskarte und PCAN-USB auf einem eigenen, beidseitig terminierten Prüfbus verbinden. Klassisches CAN mit 250 kbit/s. Für die PCAN-Aufgaben den PEAK-Treiber und python-can installieren.
-2. **CAN Info** ausführen. Je nach verwendetem Paket App 0.1.6 bzw. 0.1.2, Bootloader 0.1.0 und die tatsächlich beanspruchte Adresse prüfen.
+2. **CAN Info** ausführen. App 0.1.6, Bootloader 0.1.0 oder 0.1.1 und die tatsächlich beanspruchte Adresse prüfen.
 3. **CAN Schaltstatus anzeigen** starten. Per UART **ch 1 on** und **ch 1 off** senden. Bei Standardkonfiguration für Adresse 41 und Bank 1 den Wechsel von K1 verfolgen. Kontakt separat prüfen. Mit K2 bis K4 wiederholen. Die Anzeige liest die ersten vier Kanäle aller Schaltbanken, daher Sender und Bank beachten.
 4. Anzeige beenden. **CAN Startoption lesen** mit **stat** vergleichen. Danach PGN 127502 von einem zweiten Teilnehmer testen. Vor dem ersten CAN-Update die eindeutige Gerätezuordnung prüfen und SWD für die Wiederherstellung bereithalten.
 
 ## UART-Prüfstand · J9
 
-Für 0.1.6-dev den VS-Code-Task oder die lokal gebaute LDIMG verwenden. Die nachfolgende Stationsanleitung gilt für 0.1.2-dev ohne automatische Halte-PWM.
-
-SW1 bis SW4 sind am Prüfmuster inzwischen bestückt. Die separate Debug-App ermöglicht den Relaistest ohne Taster. Der Bootloader bleibt 0.1.0. In Campertronic Produktion 1.14.0 im Adminmodus unter Entwicklerprogrammierung das Profil 2002 / Rev. 0.21 wählen und Debug aktivieren. Vor dem Programmieren FW 0.1.2 DEBUG und Boot 0.1.0 prüfen. Ohne Debug bleibt das veröffentlichte 0.1.0-Paket ohne Schaltkonsole ausgewählt.
+Für 0.1.6-dev den VS-Code-Task oder die LDIMG mit -dev verwenden. SW1 bis SW4 sind am Prüfmuster bestückt. Die lokale Station 1.15.0 enthält App 0.1.6 mit Bootloader 0.1.1 für SWD. Im Adminmodus aktiviert Debug die UART-Variante. Für neue Geräte das Profil 2002 / Rev. 0.21 wählen. Die BIN ist eine Vorlage und muss durch die Station an die UID gebunden werden. Bestehende Geräte mit Bootloader 0.1.0 können die LDIMG per CAN installieren.
 
 J9 mit einem 3,3-V-UART verbinden. Pin 1 an GND, Pin 2 (PA2 TX) an RX des Adapters, Pin 3 (PA3 RX) an TX. Keine Versorgung anschließen. SWD an J6 allein stellt keine UART-Verbindung her. Terminal auf 115200 Baud, 8N1, keine Flusssteuerung einstellen. Im ANSI-Terminal lokales Echo und lokale Zeilenbearbeitung ausschalten. Die Karte zeigt die Eingabe am Prompt relay> an. Jeder Befehl endet mit CR, LF oder CRLF. Nur einen Befehl senden und die Antwort abwarten.
 
@@ -128,7 +126,7 @@ Die letzten beiden Befehle sind Alternativen. Standard ist **off**. **last** spe
 
 ## CAN-Update
 
-[Lokaler Testkandidat 0.1.6 ohne UART](docs/CAN_UPDATE_0.1.6.md). Im gemeinsamen Prüfaufbau hat die Relaiskarte Adresse 41 und der Dimmer Adresse 40. Vor dem Flashen die aktuelle Zuordnung überprüfen.
+[CAN-Update 0.1.6](docs/CAN_UPDATE_0.1.6.md). Im gemeinsamen Prüfaufbau hat die Relaiskarte Adresse 41 und der Dimmer Adresse 40. Vor dem Flashen die aktuelle Zuordnung überprüfen.
 
 ~~~powershell
 python can_update.py --address 41 info
@@ -176,4 +174,4 @@ git diff -- generated/hal
 
 Vor dem Übernehmen eigene Änderungen an generierten Dateien sichern. Bei geänderter Dateiliste ist eine manuelle Prüfung der Build-Integration nötig. Kein direkter Export mit --force in das Repository. Das Skript schützt main.c, CMake, Bootloader und das Linkerskript mit App-Start 0x08012000 und 16 KiB Stack, indem es nur HAL-Quellen übernimmt.
 
-Die Produktionsstation 1.7.0 enthält das veröffentlichte Image von v0.1.0. Der neue GPIO-Export erzeugt eine andere App-Prüfsumme. Für einen künftigen Release müssen Versionskennung, Paket und Prüfsummen gemeinsam aktualisiert werden.
+Die lokale Produktionsstation 1.15.0 enthält die beiden Varianten von v0.1.6 und bindet Bootloader 0.1.1 an die Geräte-UID. Für künftige Releases Versionskennung, Paket und Prüfsummen gemeinsam aktualisieren.

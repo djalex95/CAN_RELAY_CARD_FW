@@ -5,11 +5,11 @@ Protocol: README.md. Image: .ldimg from tools/package.py.
 
 Examples (PEAK PCAN-USB on Windows, python-can installed):
   python can_update.py info
-  python can_update.py flash CAN_Relay_2002_rev021_v0.1.0.ldimg
+  python can_update.py flash CAN_Relay_2002_rev021_v0.1.6.ldimg
   python can_update.py --address 41 abort
   python can_update.py monitor            (continuous status, Ctrl+C ends)
 Cerbo/Venus OS (no python-can; raw SocketCAN):
-  python3 can_update.py --interface socketcan-raw --channel can0 flash CAN_Relay_2002_rev021_v0.1.0.ldimg
+  python3 can_update.py --interface socketcan-raw --channel can0 flash CAN_Relay_2002_rev021_v0.1.6.ldimg
 """
 import argparse
 import random

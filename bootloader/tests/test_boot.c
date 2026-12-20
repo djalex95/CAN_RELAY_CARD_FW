@@ -57,6 +57,7 @@ int main(int argc,char **argv){
     uid[2]++; assert(!boot_identity_valid(id,uid));
     assert(boot_crc32("123456789",9)==0xcbf43926u);
     memset(flash,255,sizeof flash);memset(image,0x55,sizeof image);put(image,0x20010000);put(image+4,BOOT_APP_BASE+65);make_header(1);
+    put(header+20,BOOT_MIN_RELAY);put(header+32,boot_crc32(header,32));
     assert(!boot_image_valid(&io,NULL));assert(install()==BOOT_OK);assert(boot_image_valid(&io,NULL));memcpy(saved,flash,sizeof flash);
     /* Valid CRC but wrong board: reject before the first erase. */
     mutations=0;put(header+8,0x44494d31u);put(header+32,boot_crc32(header,32));

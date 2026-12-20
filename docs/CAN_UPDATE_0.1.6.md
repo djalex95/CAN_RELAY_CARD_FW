@@ -1,6 +1,6 @@
 # CAN Relay 2002 · Rev. 0.21 · 0.1.6
 
-Lokaler Testkandidat für den lastfreien Prüfstand. Die App hat keine UART-Shell. Das Paket aktualisiert nur die App und benötigt den Relais-Bootloader ab 0.1.0. Das Produktionstool und SWD-Abbilder sind separat. Keine Freigabe für Lastbetrieb.
+Release für den lastfreien Prüfstand. Die Standard-App hat keine UART-Shell. Die Dateien mit -dev sind die UART-Variante. Das Paket aktualisiert nur die App und benötigt den Relais-Bootloader ab 0.1.0. Die BIN-Dateien enthalten Bootloader 0.1.1 und sind nur Vorlagen für die UID-Bindung im lokalen Produktionstool. Keine ungebundene BIN direkt flashen. Keine Freigabe für Lastbetrieb.
 
 ## Änderungen gegenüber 0.1.0
 
@@ -29,4 +29,4 @@ SW4 schon vor dem Einschalten oder Reset gedrückt halten. Beim Doppelblinken vo
 
 ## Prüfgrenzen
 
-Am Muster wurde die UART-Variante 0.1.6-dev mit installiertem Bootloader 0.1.0 erprobt. Das hier enthaltene Image ohne UART wurde im CAN-Simulator geprüft und anschließend auf dem Muster 843A6195 per CAN installiert. Nach dem Neustart bestätigten PGN 126996 und Cerbo die App 0.1.6. Temperatur- und Lastbereich, Kontaktunterbrechungen und PWM-Zeiten unter Buslast sind noch nicht vollständig vermessen.
+Am Muster wurde die UART-Variante 0.1.6-dev mit installiertem Bootloader 0.1.0 erprobt. Der geprüfte Kandidat ohne UART erhielt für den Release eine korrigierte Bootloader-Versionsabfrage. Beide finalen Varianten wurden im CAN-Simulator geprüft. Der Bootloader 0.1.1 wurde auf dem Host getestet, die Prüfung auf der Platine steht aus. Temperatur- und Lastbereich, Kontaktunterbrechungen und PWM-Zeiten unter Buslast sind noch nicht vollständig vermessen.

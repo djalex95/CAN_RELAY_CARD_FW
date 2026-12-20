@@ -221,7 +221,7 @@ static void identity(n2k_identity *i)
     i->heartbeat_ms = 60000;
     i->proprietary = true;
     strcpy(i->model, "CAN Relay Bootloader");
-    strcpy(i->software, "boot 0.1.0");
+    strcpy(i->software, "boot 0.1.1");
     strcpy(i->model_version, "STM32C552CET6");
 }
 
