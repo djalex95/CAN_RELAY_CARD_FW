@@ -7,7 +7,12 @@
 - [x] 0.1.5-dev per CAN auf Rev. 0.21, S/N 843A6195, übertragen. 26968 Byte in 5,3 s. LDIMG SHA256 390fdb4e569d448291ea4270436c96f91e9fb91666caade3ac2b823bb63d40f5. Bootloader 0.1.0, UID, Manifest und App per SWD abgeglichen.
 - [x] K1 lastfrei über CAN nach mehreren CubeProgrammer-Hotplug-Zugriffen eingeschaltet und im Betrieb erneut per SWD gelesen. Anzugszähler 0, Halte- und Aktivmaske jeweils 0x1000. Bei drei Stichproben stieg coil_irq_updates von 29028 über 64390 auf 121377, coil_irq_repairs von 5 über 15 auf 20. Damit ist eine Störung der NVIC-Konfiguration während der Zugriffe belegt. Der gemeinsame Zähler unterscheidet Freigabe und Priorität nicht. coil_irq_stalls jeweils 0, ERR bei Kontrolle aus. Kurze PWM-Unterbrechungen bleiben ohne Oszilloskop offen.
 - [x] Abschaltung über CAN, PB12 bis PB15 Low, TIM2 gestoppt. UART-Status auf COM9 nach Hotplug erfolgreich, EEPROM ok. Nach abschließendem Reset CAN-Adresse 41, gültiges Image, Startoption off und alle Relais aus.
-- [ ] Dauertest noch nicht begonnen. Strom, Temperatur, Kontakte und PWM-Timing unter Buslast sowie EEPROM-Restore prüfen. Keine Freigabe für Lastbetrieb. VS-Code-Tasks nutzen 0.1.5-dev. Produktion und GitHub-Release unverändert.
+### Lastfreier 10-Minuten-Test am 20.12.2026 · 0.1.5-dev · 12 V
+
+- [x] Ruhestrom 12 mA. K1 einzeln für 10 s über CAN geschaltet, 16 mA Gesamtstrom, keine Auffälligkeiten. Aus vor dem Vierkanaltest bestätigt.
+- [x] K1 bis K4 gemeinsam von 11:14:06 bis 11:24:06 eingeschaltet. 600 s bei 50 % Halte-PWM nach 200 ms Anzug. Anfangs 32 mA und ERR aus, in der letzten Minute 31 mA. Laut Anwender keine erkennbare Erwärmung, ca. 25,5 °C. Rechnerische Leistungsaufnahme der Karte bei 12 V ca. 0,38 W zu Beginn und 0,37 W am Ende.
+- [x] Nach der Einschaltbestätigung 299 Statusabfragen im Abstand von 2 s über PGN 127501. Durchgehend Bank 1 mit Zustandsbyte 0x55. Nach Abschaltung 0x00 bestätigt. UART auf COM9 meldet K1 bis K4 aus, Startoption off, EEPROM ok, Adresse 41.
+- [ ] Der Test erfasst den gemeldeten Schaltzustand. Mechanische Kontakte und PWM-Signal wurden während des Laufs nicht separat gemessen. Kontaktprüfung, PWM-Timing unter Buslast, längerer Temperaturtest und EEPROM-Restore bleiben offen. Keine Freigabe für Lastbetrieb. VS-Code-Tasks nutzen 0.1.5-dev. Produktion und GitHub-Release unverändert.
 
 ## Rückblick 0.1.4 · feature/relay-hold-pwm
 
