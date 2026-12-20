@@ -2,11 +2,11 @@
 
 Test-Firmware 0.1.0 für die vier Relais des STM32C552CET6 mit 8-MHz-Quarz. App und CAN-Bootloader verwenden dieselbe NMEA2000-STM32-Bibliothek wie der CAN LED-Dimmer. Bluetooth ist nicht enthalten. [Arbeitsstand und Prüfplan](STATUS.md).
 
-## UART-Prüfstand 0.1.1-dev · J9
+## UART-Prüfstand 0.1.2-dev · J9
 
-Die Taster SW1 bis SW4 sind am ersten Muster noch unbestückt. Die separate Debug-App ermöglicht den Relaistest ohne Taster. Der Bootloader bleibt 0.1.0. In Campertronic Produktion 1.13.0 im Adminmodus unter Entwicklerprogrammierung das Profil 2002 / Rev. 0.21 wählen und Debug aktivieren. Vor dem Programmieren FW 0.1.1 DEBUG und Boot 0.1.0 prüfen. Ohne Debug bleibt das veröffentlichte 0.1.0-Paket ohne Schaltkonsole ausgewählt.
+Die Taster SW1 bis SW4 sind am ersten Muster noch unbestückt. Die separate Debug-App ermöglicht den Relaistest ohne Taster. Der Bootloader bleibt 0.1.0. In Campertronic Produktion 1.14.0 im Adminmodus unter Entwicklerprogrammierung das Profil 2002 / Rev. 0.21 wählen und Debug aktivieren. Vor dem Programmieren FW 0.1.2 DEBUG und Boot 0.1.0 prüfen. Ohne Debug bleibt das veröffentlichte 0.1.0-Paket ohne Schaltkonsole ausgewählt.
 
-J9 mit einem 3,3-V-UART verbinden. Pin 1 an GND, Pin 2 (PA2 TX) an RX des Adapters, Pin 3 (PA3 RX) an TX. Keine Versorgung anschließen. SWD an J6 allein stellt keine UART-Verbindung her. Terminal auf 115200 Baud, 8N1, keine Flusssteuerung und lokales Echo einstellen. Jeder Befehl endet mit CR, LF oder CRLF. Nur einen Befehl senden und die Antwort abwarten.
+J9 mit einem 3,3-V-UART verbinden. Pin 1 an GND, Pin 2 (PA2 TX) an RX des Adapters, Pin 3 (PA3 RX) an TX. Keine Versorgung anschließen. SWD an J6 allein stellt keine UART-Verbindung her. Terminal auf 115200 Baud, 8N1, keine Flusssteuerung einstellen. Im ANSI-Terminal lokales Echo und lokale Zeilenbearbeitung ausschalten. Die Karte zeigt die Eingabe am Prompt relay> an. Jeder Befehl endet mit CR, LF oder CRLF. Nur einen Befehl senden und die Antwort abwarten.
 
 | Befehl | Wirkung |
 |---|---|
@@ -15,11 +15,23 @@ J9 mit einem 3,3-V-UART verbinden. Pin 1 an GND, Pin 2 (PA2 TX) an RX des Adapte
 | off 1 | K1 ausschalten |
 | toggle 1 | K1 umschalten |
 | off all | Alle Kanäle ausschalten |
+| ch 2 toggle | K2 umschalten. Auch on und off möglich |
+| start | Startoption anzeigen |
+| start last | Aktuelle Sollwerte speichern und beim Start wiederherstellen |
+| start off | Beim nächsten Start ausgeschaltet bleiben. Laufende Ausgänge bleiben unverändert |
+| can | NMEA-Zustand, Adresse, Bank und Fehlerzähler anzeigen |
+| version | Firmware, Revision und Seriennummer anzeigen |
+| history | Letzte acht Eingaben auflisten |
+| clear | Terminal leeren |
 | help | Befehle anzeigen |
+
+Bis zu 63 ASCII-Zeichen, Befehle unabhängig von Groß- und Kleinschreibung. Wörter mit je einem Leerzeichen trennen. ↑ und ↓ blättern im Verlauf, ↓ am Ende holt den Entwurf zurück. ← und → bewegen den Cursor. Pos1 und Ende oder Strg+A und Strg+E springen zum Anfang und Ende. Backspace und Entf löschen Zeichen. Tab ergänzt eindeutige kleingeschriebene Befehlsnamen am Zeilenende. Strg+U leert die Zeile, Strg+C bricht ab. Erst Enter führt den Befehl aus.
+
+Am Prüfstand zuerst version, stat und can lesen. N2K=2 bedeutet, dass die lokale Adressbeanspruchung abgeschlossen ist. Den tatsächlichen Empfang auf einem zweiten CAN-Teilnehmer prüfen. Für den Speichertest ohne Last start last senden, ch 1 on ausführen und mindestens drei Sekunden warten. Nach dem Neustart K1 und stat prüfen. Mit off all und start off zurücksetzen und nach einem weiteren Neustart kontrollieren.
 
 Kanalnummern 1 bis 4. Ohne Last erst stat, dann pro Kanal on und off testen. LED und Kontakt separat prüfen. Die Anzeige liefert keine mechanische Rückmeldung. Bei Startoption last werden auch UART-Schaltungen nach zwei Sekunden Ruhe gespeichert. Zum Abschluss off all senden, drei Sekunden warten und stat prüfen. Die Konsole benötigt keine Anmeldung und ist nur für den lokalen Prüfstand vorgesehen.
 
-Der Build mit **./tools/build.ps1 -Uart** legt die Testdateien getrennt in build/v0.1.1-dev ab. Beim normalen Build ist RELAY_UART ausgeschaltet. Die Produktion nutzt eine fest geprüfte BIN mit UID-Bindung. Für ein bestehendes Gerät mit Bootloader ist auch die separate LDIMG per CAN nutzbar.
+Der Build mit **./tools/build.ps1 -Uart** legt die Testdateien getrennt in build/v0.1.2-dev ab. Beim normalen Build ist RELAY_UART ausgeschaltet. Die Produktion nutzt eine fest geprüfte BIN mit UID-Bindung. Für ein bestehendes Gerät mit Bootloader ist auch die separate LDIMG per CAN nutzbar.
 
 ## Erstprogrammierung
 

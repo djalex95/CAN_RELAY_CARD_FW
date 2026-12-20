@@ -1,10 +1,12 @@
 #pragma once
 #include "relay.h"
 
+#define PROMPT "relay> "
+
 typedef struct {
-    char line[32], reply[192];
-    unsigned used;
-    bool discard;
+    char line[64], draft[64], history[8][64], reply[1024];
+    unsigned used, cursor, count, back, escape;
+    bool discard, cr;
 } Console;
 
 /* A negative byte reports a hardware or queue error. Discard through EOL. */

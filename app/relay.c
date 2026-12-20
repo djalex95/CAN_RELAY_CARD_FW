@@ -2,8 +2,8 @@
 #include "boot_shared.h"
 #define KEY_START 3u
 #ifdef RELAY_UART
-#define APP_TEXT "0.1.1-dev"
-#define APP_VERSION 0x101u
+#define APP_TEXT "0.1.2-dev"
+#define APP_VERSION 0x102u
 #else
 #define APP_TEXT "0.1.0"
 #define APP_VERSION 0x100u
@@ -91,6 +91,15 @@ static bool store_start(Relay *r)
     return true;
 }
 
+bool relay_set_start(Relay *r, bool restore)
+{
+    bool before = r->restore;
+    r->restore = restore;
+    if (store_start(r)) return true;
+    r->restore = before;
+    return false;
+}
+
 static void put32(uint8_t *p, uint32_t value)
 {
     for (unsigned i=0; i<4; i++) p[i] = (uint8_t)(value >> (8*i));
@@ -108,10 +117,7 @@ void relay_message(Relay *r, const n2k_message *m)
     if (m->pgn == BOOT_PGN_DATA && m->data[2] == 1 && (op == 10 || op == 11)) {
         bool ok = op == 10 && m->len == 6;
         if (op == 11 && m->len == 7 && m->data[6] <= 1) {
-            bool before = r->restore;
-            r->restore = !m->data[6];
-            ok = store_start(r);
-            if (!ok) r->restore = before;
+            ok = relay_set_start(r, !m->data[6]);
         }
         out.data[6] = ok ? 0 : 1;
         out.data[7] = !r->restore;

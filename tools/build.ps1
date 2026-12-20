@@ -18,7 +18,7 @@ $package = @('tools/package.py')
 if ($Uart) {
     $preset = 'relay_uart'
     $buildDir = 'build/host-uart'
-    $label = '0.1.1-dev'
+    $label = '0.1.2-dev'
     $option = '-DRELAY_UART=ON'
     $package += '--uart'
 }

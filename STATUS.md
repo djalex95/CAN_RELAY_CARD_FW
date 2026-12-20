@@ -2,11 +2,19 @@
 
 Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Release. Die Geräteabnahme steht aus. [Bedienung, Build und Recovery](README.md) · [GitHub-Release](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.0)
 
+## Interaktive UART-Shell 0.1.2-dev · lokaler Prüfstand
+
+- [x] Am Muster mit 0.1.1-dev wurden die UART-Befehle und das Schalten der Relais vom Anwender bestätigt. Die Einzelprüfung der Kontakte und LEDs bleibt offen.
+- [x] [Shell an J9](README.md#uart-prüfstand-012-dev--j9) mit geräteseitigem Echo, acht Verlaufseinträgen, Cursor, Tab, Abbruch, ch, can und version. start off und start last nutzen dieselbe Speicherfunktion wie CAN. Station 1.14.0 enthält das Debug-Paket. Standardpaket und Bootloader bleiben 0.1.0.
+- [x] Je neun Hosttests mit und ohne UART bestanden, darunter Tests für Eingabefehler, Verlauf, Bearbeiten, Schalten und EEPROM. CAN-Update mit dem Debug-Image simuliert. Laufzeitadressen der Startprüfung im ELF verglichen.
+- [ ] Ohne Last per SWD programmieren, Schritt 8 beobachten. Shell und Kontakte K1 bis K4 einzeln prüfen. Startoption last mit drei Sekunden Wartezeit und Kaltstart testen. Danach off all und start off.
+- [ ] Isolierter Prüfbus mit 250 kbit/s. Bank und Adresse mit can prüfen, UART-Schaltvorgang in PGN 127501 beobachten, anschließend PGN 127502 senden und Sollwert, Kontakt sowie Rückmeldung vergleichen. Bei Busausfall Zustand prüfen. CAN-Update erst nach erfolgreichem Bustest und mit verfügbarem SWD-Zugang testen. Unterbrechungstest mit BTN4 bis zur Bestückung zurückstellen.
+
 ## UART-Prüfstand nach Firmware 0.1.0
 
-- [x] SW1 bis SW4 am Muster noch unbestückt. Separate App 0.1.1-dev für den [Test an J9](README.md#uart-prüfstand-011-dev--j9). USART2 115200 8N1, Interrupt-Ringpuffer, Verwerfen fehlerhafter Eingaben bis Zeilenende und nicht blockierende Ausgabe. Alle Schaltbefehle verwenden n2k_set_output. Bootloader unverändert.
+- [x] SW1 bis SW4 am Muster noch unbestückt. Separate App 0.1.1-dev für den [Test an J9](README.md#uart-prüfstand-012-dev--j9). USART2 115200 8N1, Interrupt-Ringpuffer, Verwerfen fehlerhafter Eingaben bis Zeilenende und nicht blockierende Ausgabe. Alle Schaltbefehle verwenden n2k_set_output. Bootloader unverändert.
 - [x] Neun Hosttests einschließlich Kommando-, Fehler- und Kanaltests. Produktionsmanifest und simuliertes CAN-Update mit 0.1.1-dev geprüft. 84 Stationstests und Paketprüfung von Campertronic Produktion 1.13.0 erfolgreich. Die lokale Station enthält das unveränderte Release und die Debug-Variante.
-- [ ] UART-Verbindung, K1 bis K4, Kanal-LEDs, Kontakte und CAN-Status am Gerät prüfen. Der Tastertest bleibt bis zur Bestückung offen.
+- [ ] K1 bis K4 einzeln, Kanal-LEDs, Kontakte und CAN-Status am Gerät prüfen. Der Tastertest bleibt bis zur Bestückung offen.
 
 ## CubeMX2 nach v0.1.0 · 16.12.2026
 
@@ -41,7 +49,7 @@ Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Rel
 
 - [x] Debug-App 0.1.1-dev und Bootloader 0.1.0 mit Station 1.13.0 geschrieben und verifiziert. Der anschließende Hotplug-Zugriff auf das UID-Register 0x08FFF800 scheiterte laut CubeProgrammer-Protokoll. Dies erklärt den zweiten Fehler. Beim früheren VTOR-Befund bleibt die Ursache offen.
 - [x] Am laufenden Gerät nachgemessen. VTOR 0x08012000, Zähler fortlaufend, PB12 bis PB15 Low. Neue Leseprüfung der Station 1.13.1 zweimal ohne Reset erfolgreich. Gebundene UID, App-Inhalt, RAM-Version, Seriennummer und Zähler geprüft. Kein erneutes Flashen.
-- [ ] Automatische Prüfung beim nächsten regulären Flashen beobachten. UART und Kontakte separat prüfen.
+- [ ] Automatische Prüfung beim nächsten regulären Flashen beobachten. Kontakte separat prüfen.
 
 ### Erstprogrammierung Rev. 0.21 mit Produktion 1.12.0
 

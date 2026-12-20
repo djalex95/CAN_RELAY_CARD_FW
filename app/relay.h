@@ -19,6 +19,7 @@ typedef struct {
 } Relay;
 
 bool relay_init(Relay *, uint32_t serial, settings_io, n2k_callbacks, uint32_t now);
+bool relay_set_start(Relay *, bool restore);
 void relay_message(Relay *, const n2k_message *);
 void relay_keys(Relay *, unsigned pressed, uint32_t now);
 void relay_save(Relay *, uint32_t now);

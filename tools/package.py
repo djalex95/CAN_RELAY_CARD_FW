@@ -14,7 +14,7 @@ from can_update import parse_image, check_target
 uart = sys.argv[1:] == ["--uart"]
 if sys.argv[1:] and not uart:
     raise SystemExit("usage: package.py [--uart]")
-label = "0.1.1-dev" if uart else "0.1.0"
+label = "0.1.2-dev" if uart else "0.1.0"
 src = root / "build" / ("relay_uart" if uart else "release_GCC_STM32C552CET6")
 dest = root / "build" / ("v"+label)
 dest.mkdir(exist_ok=True)
@@ -28,7 +28,7 @@ raw = (src / "relay.bin").read_bytes()
 sp, pc = struct.unpack_from("<II", raw)
 product = 0x524c0021
 version = 0x100
-app_version = 0x101 if uart else version
+app_version = 0x102 if uart else version
 if (b"UART ready" in raw) != uart or label.encode() not in raw:
     raise ValueError("Wrong firmware variant")
 if not (0x20000000 <= counter < sp <= 0x20020000 and pc & 1 and

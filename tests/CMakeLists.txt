@@ -27,7 +27,7 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_test(NAME can_update COMMAND Python3::Interpreter
     "${CMAKE_CURRENT_SOURCE_DIR}/update_test.py" $<TARGET_FILE:relay_sim> $<BOOL:${RELAY_UART}>)
 
-add_executable(test_console test_console.c ../app/console.c)
-target_include_directories(test_console PRIVATE ../app)
+add_executable(test_console test_console.c ../app/console.c ../app/relay.c ../app/settings_store.c)
+target_include_directories(test_console PRIVATE ../app ../bootloader/include)
 target_link_libraries(test_console PRIVATE n2k)
 add_test(NAME uart_console COMMAND test_console)

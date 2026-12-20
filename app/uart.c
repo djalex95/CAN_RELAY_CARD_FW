@@ -5,7 +5,7 @@
 static Console console;
 static volatile uint8_t rx[256], head, tail;
 static volatile bool lost;
-static char tx[512];
+static char tx[2048];
 static unsigned sent, queued;
 
 void USART2_IRQHandler(void)
@@ -40,7 +40,7 @@ void uart_start(void)
     GPIOA->PUPDR = (GPIOA->PUPDR & ~(3u<<6)) | (1u<<6);
     USART2->CR1 |= USART_CR1_UE|USART_CR1_RE|USART_CR1_TE|USART_CR1_RXNEIE;
     NVIC_EnableIRQ(USART2_IRQn);
-    enqueue("CAN Relay 0.1.1-dev UART ready | help\r\n");
+    enqueue("CAN Relay 0.1.2-dev UART ready | help\r\n" PROMPT);
 }
 
 void uart_poll(Relay *r)
