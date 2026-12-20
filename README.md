@@ -53,7 +53,7 @@ Für die Erstprogrammierung und Bootloader-Recovery weiter das Produktionstool v
 
 Für 0.1.6-dev den VS-Code-Task oder die lokal gebaute LDIMG verwenden. Die nachfolgende Stationsanleitung gilt für 0.1.2-dev ohne automatische Halte-PWM.
 
-Die Taster SW1 bis SW4 sind am ersten Muster noch unbestückt. Die separate Debug-App ermöglicht den Relaistest ohne Taster. Der Bootloader bleibt 0.1.0. In Campertronic Produktion 1.14.0 im Adminmodus unter Entwicklerprogrammierung das Profil 2002 / Rev. 0.21 wählen und Debug aktivieren. Vor dem Programmieren FW 0.1.2 DEBUG und Boot 0.1.0 prüfen. Ohne Debug bleibt das veröffentlichte 0.1.0-Paket ohne Schaltkonsole ausgewählt.
+SW4 ist am Prüfmuster inzwischen bestückt. Die separate Debug-App ermöglicht den Relaistest ohne Taster. Der Bootloader bleibt 0.1.0. In Campertronic Produktion 1.14.0 im Adminmodus unter Entwicklerprogrammierung das Profil 2002 / Rev. 0.21 wählen und Debug aktivieren. Vor dem Programmieren FW 0.1.2 DEBUG und Boot 0.1.0 prüfen. Ohne Debug bleibt das veröffentlichte 0.1.0-Paket ohne Schaltkonsole ausgewählt.
 
 J9 mit einem 3,3-V-UART verbinden. Pin 1 an GND, Pin 2 (PA2 TX) an RX des Adapters, Pin 3 (PA3 RX) an TX. Keine Versorgung anschließen. SWD an J6 allein stellt keine UART-Verbindung her. Terminal auf 115200 Baud, 8N1, keine Flusssteuerung einstellen. Im ANSI-Terminal lokales Echo und lokale Zeilenbearbeitung ausschalten. Die Karte zeigt die Eingabe am Prompt relay> an. Jeder Befehl endet mit CR, LF oder CRLF. Nur einen Befehl senden und die Antwort abwarten.
 
@@ -136,7 +136,13 @@ python can_update.py info
 
 Beim Update fallen alle Relais ab. Nach dem Neustart gilt wieder die gespeicherte Startoption. Vor dem Test gegebenenfalls **startup off** setzen. Das Werkzeug prüft Hardwarekennung, Produkt, Länge und CRC. Es sendet ENTER, BEGIN, Datenblöcke bis 128 Byte, FINISH und BOOT. Die Abschlussprüfung liest die laufende App-Version. Die CRC erkennt Übertragungsfehler. Es gibt keine kryptografische Authentifizierung. Nur auf einem vertrauenswürdigen Prüfbus aktualisieren.
 
-Für den manuellen Bootloader **BTN4 beim Reset gedrückt halten**, beim Doppelblinken loslassen. Ohne gültige App wartet der Bootloader auf ein neues Image. Bei gültiger App startet er nach 30 Sekunden ohne Updatekommando. Während der Übertragung blinkt die LED schnell. Nach einem Abbruch das komplette Image erneut übertragen. Der Bootloader selbst wird nur über SWD ersetzt.
+### Bootloader über SW4 erzwingen
+
+1. **SW4 (BTN4, PB10) vor dem Einschalten oder Reset gedrückt halten.** Der Bootloader prüft den Eingang vor dem App-Start achtmal auf Low. Die Relais bleiben im Bootloader aus.
+2. Beim Doppelblinken der HB-LED loslassen. Ein langer Tastendruck im normalen Betrieb löst keine Recovery aus.
+3. Am gemeinsamen Prüfbus das Ziel über die aktuelle Adresse auswählen und die Identität kontrollieren. Für die Relaiskarte auf Adresse 41 zum Beispiel `python bootloader/tools/can_update.py --address 41 info` verwenden. Der Dimmer nutzt dasselbe Protokoll und hat am Prüfstand Adresse 40.
+
+Ohne gültige App wartet der Bootloader auf ein neues Image. Bei gültiger App startet er nach 30 Sekunden ohne Updatekommando. Während der Übertragung blinkt die LED schnell. Nach einem Abbruch das komplette Image erneut übertragen. Der Bootloader selbst wird nur über SWD ersetzt.
 
 ## Bauen und prüfen
 
