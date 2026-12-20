@@ -109,7 +109,7 @@
             "args": [
                 "bootloader/tools/can_update.py",
                 "flash",
-                "build/v0.1.5-dev/CAN_Relay_2002_rev021_v0.1.5-dev.ldimg"
+                "build/v0.1.6-dev/CAN_Relay_2002_rev021_v0.1.6-dev.ldimg"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"

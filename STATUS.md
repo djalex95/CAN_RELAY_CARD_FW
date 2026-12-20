@@ -1,6 +1,21 @@
 # CAN-Relaiskarte 2002 · Rev. 0.21 · STM32C552CET6
 
-## Entwicklungsstand 0.1.5 · feature/relay-hold-pwm
+## Entwicklungsstand 0.1.6 · feature/relay-hold-pwm
+
+### Gemeinsame NMEA2000-Bibliothek
+
+- NMEA2000-STM32 f7cd7b1 auf feature/tx-backpressure. Relais-Submodul und tools/ci/nmea2000.ref auf denselben Commit wie die lokale Dimmer-Bibliothek gesetzt. Vier Bibliothekstests einschließlich Cerbo, 14 Dimmer-Hosttests und je 14 Relaistests mit und ohne UART sowie beide CAN-Updatesimulationen bestanden. Dimmer-Hardware und gemeinsamer Cerbo-Treiber dbus-n2k-dimmer unverändert.
+- Automatische Kanal- und Schaltmeldungen sowie Heartbeat werden erst bei verfügbarem Treiber gesendet. Je Kanal bleibt der neueste Messwert vorgemerkt. Ein blockierter Sendeversuch wird frühestens im nächsten Millisekundentick wiederholt. Explizite Nachrichten und Antworten behalten ihre Reihenfolge. Bereits vom CAN-Controller übernommene Frames können bei Wiederanschluss noch gesendet werden.
+- 0.1.6-dev per CAN auf 843A6195 übertragen, 27240 Byte in 5,4 s. LDIMG SHA256 b9f416ddedff087e2bf3284424e2a53085efd716e37fd7f7904368f5d731cbbf. Flashvergleich über SWD bestanden. Installierter Bootloader 0.1.0 unverändert. Neu gebaute SWD-Pakete enthalten auch im Bootloader die neue Bibliothek. Kein Produktionspaket und kein Release.
+
+### Prüfstand Rev. 0.21 · App 0.1.6-dev
+
+- Alle Relais aus, Startoption off. Vor Trennung tx_full 0. Bei physisch getrenntem CAN vier SWD-Stichproben über 65 s mit tx_blocked=1, reports_pending=0x0F, tx_count=0 und tx_full=0. UART bestätigte alle Ausgänge aus. Während einer passiven 5-s-Messung kein CAN-Frame.
+- Nach Wiederanschluss bei aktivem PCAN ohne Reset Adresse 41, zehn Statusabfragen erfolgreich, tx_blocked=0, reports_pending=0, tx_count=0, tx_full=0. UART meldete EEPROM ok und alle vier aus. Erste passive Beobachtung 39 Frames PGN 127500 in etwa 2 s, Ursache offen. In einer späteren Messung nach der ersten Gruppe siebenmal vier Kanalberichte im Sekundenabstand. Keine Garantie gegen Wiederholungen bereits im Controller befindlicher Frames.
+- Anwender meldete getrennt 18 mA und verbunden 12 mA mit langer HB. Die Differenz von 6 mA bleibt zu untersuchen. Ohne aktive PCAN-Sitzung zeitweise erneut tx_blocked=1, bei der Teilnehmerabfrage fehlten 200, 201 und 225.
+- Nach Wiederanschluss des Cerbo waren die Adressen 200, 201 und 225 wieder sichtbar. Nach Schließen des PCAN tx_blocked=0, reports_pending=0, tx_count=0, tx_full=0. Venus OS can8 mit 250 kbit/s, keine RX/TX-Fehler bei der Kontrolle. Gemeinsamer Treiber dbus-n2k-dimmer 1.15-dev. D-Bus meldete CAN Relay 0.1.6-dev, Connected=1, viermal Type=1, ValidTypes=2, State=0, Status=0, StartupState=0. Keine Änderung der Cerbo-Konfiguration.
+
+## Rückblick 0.1.5 · feature/relay-hold-pwm
 
 - [x] TIM2 vor dem ersten Einschalten erneut freigeben. Bei aktiver PWM prüft die Hauptschleife Freigabe und Priorität. Eine Korrektur lässt das Anzugsintervall, den Zählerstand und anstehende Timerereignisse unverändert. UART prüft die USART2-Freigabe. 200 ms Anzug, 20 kHz und 50 % Halte-PWM bleiben unverändert.
 - [x] Bei ausbleibenden Update-Interrupts ab 3 ms bei 20 kHz volle Ansteuerung nur der eingeschalteten Spulen, ERR und erneuter Start von TIM2. Rückkehr zur PWM bei wieder laufenden Interrupts. Hosttests simulieren Freigabeverlust, Timerstillstand, Ticküberlauf und Wiederanlauf. Mit und ohne UART jeweils 14 Tests und CAN-Updatesimulation bestanden.
@@ -13,7 +28,7 @@
 - [x] Startoption wieder auf off gesetzt und per CAN und UART bestätigt. Für den Ausfalltest K2 und K4 eingeschaltet, K1 und K3 aus (0x44).
 - [x] CAN physisch getrennt bei weiterlaufenden 12 V. Über 5 s keine Frames am PCAN. Zwei UART-Abfragen bestätigten weiterhin nur K2 und K4 ein. Anwender meldete kurze HB-Impulse, ERR aus, 26 mA und keinen Klick. Nach Wiederanschluss ohne Reset lange HB-Impulse, 21 mA, kein Klick. Firmware antwortete auf Adresse 41 mit 0x44, auch bei zehn Folgeabfragen. Kontakte wurden nicht elektrisch überwacht.
 - [x] Abschließend per CAN alle Ausgänge ausgeschaltet. Bank 1 bestätigte 0x00, COM9 meldete alle vier aus, start=off und EEPROM=ok.
-- [ ] Diagnose bei fehlender CAN-Bestätigung untersuchen. tx_full vor Trennung 0, während der Trennung 139286 und 680543, nach Rückkehr stabil bei 1709145. Keine Adresskonflikte, fehlerhaften Nachrichten oder RX-Timeouts laut UART. n2k_send zählt bei Platzmangel jeden erfolglosen Einreihversuch. n2k_poll versucht ausstehende Meldungen in der Hauptschleife erneut. Der Zähler ist kein Maß für die Zahl verlorener CAN-Frames. Wiederholrate, mögliche veraltete Meldungen nach Rückkehr und 5 mA Stromdifferenz separat untersuchen.
+- [x] Diagnose bei fehlender CAN-Bestätigung unter 0.1.5, Nachtest siehe 0.1.6. tx_full vor Trennung 0, während der Trennung 139286 und 680543, nach Rückkehr stabil bei 1709145. Keine Adresskonflikte, fehlerhaften Nachrichten oder RX-Timeouts laut UART. n2k_send zählt bei Platzmangel jeden erfolglosen Einreihversuch. n2k_poll versucht ausstehende Meldungen in der Hauptschleife erneut. Der Zähler ist kein Maß für die Zahl verlorener CAN-Frames. Wiederholrate, mögliche veraltete Meldungen nach Rückkehr und 5 mA Stromdifferenz separat untersuchen.
 
 ### Lastfreier 10-Minuten-Test am 20.12.2026 · 0.1.5-dev · 12 V
 

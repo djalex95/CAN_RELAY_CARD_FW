@@ -43,7 +43,7 @@ void uart_start(void)
 #ifdef RELAY_COIL_BENCH
     enqueue("CAN Relay 0.1.3-bench UART ready | K1 unloaded only\r\n" PROMPT);
 #else
-    enqueue("CAN Relay 0.1.5-dev UART ready | help\r\n" PROMPT);
+    enqueue("CAN Relay 0.1.6-dev UART ready | help\r\n" PROMPT);
 #endif
 }
 

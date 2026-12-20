@@ -1,6 +1,6 @@
 # CAN Relay 2002 · Rev. 0.21
 
-Lokaler Entwicklungsstand 0.1.5 für die vier Relais des STM32C552CET6 mit 8-MHz-Quarz. App und CAN-Bootloader verwenden dieselbe NMEA2000-STM32-Bibliothek wie der CAN LED-Dimmer. Bluetooth ist nicht enthalten. [Arbeitsstand und Prüfplan](STATUS.md).
+Lokaler Entwicklungsstand 0.1.6 für die vier Relais des STM32C552CET6 mit 8-MHz-Quarz. App und CAN-Bootloader verwenden dieselbe NMEA2000-STM32-Bibliothek wie der CAN LED-Dimmer. Bluetooth ist nicht enthalten. [Arbeitsstand und Prüfplan](STATUS.md).
 
 ## Spulenansteuerung ab 0.1.4
 
@@ -45,13 +45,13 @@ Für die Erstprogrammierung und Bootloader-Recovery weiter das Produktionstool v
 ### Erster CAN-Test ohne Last
 
 1. Relaiskarte und PCAN-USB auf einem eigenen, beidseitig terminierten Prüfbus verbinden. Klassisches CAN mit 250 kbit/s. Für die PCAN-Aufgaben den PEAK-Treiber und python-can installieren.
-2. **CAN Info** ausführen. Je nach verwendetem Paket App 0.1.5 bzw. 0.1.2, Bootloader 0.1.0 und die tatsächlich beanspruchte Adresse prüfen.
+2. **CAN Info** ausführen. Je nach verwendetem Paket App 0.1.6 bzw. 0.1.2, Bootloader 0.1.0 und die tatsächlich beanspruchte Adresse prüfen.
 3. **CAN Schaltstatus anzeigen** starten. Per UART **ch 1 on** und **ch 1 off** senden. Bei Standardkonfiguration für Adresse 41 und Bank 1 den Wechsel von K1 verfolgen. Kontakt separat prüfen. Mit K2 bis K4 wiederholen. Die Anzeige liest die ersten vier Kanäle aller Schaltbanken, daher Sender und Bank beachten.
 4. Anzeige beenden. **CAN Startoption lesen** mit **stat** vergleichen. Danach PGN 127502 von einem zweiten Teilnehmer testen. Vor dem ersten CAN-Update die eindeutige Gerätezuordnung prüfen und SWD für die Wiederherstellung bereithalten.
 
 ## UART-Prüfstand · J9
 
-Für 0.1.5-dev den VS-Code-Task oder die lokal gebaute LDIMG verwenden. Die nachfolgende Stationsanleitung gilt für 0.1.2-dev ohne automatische Halte-PWM.
+Für 0.1.6-dev den VS-Code-Task oder die lokal gebaute LDIMG verwenden. Die nachfolgende Stationsanleitung gilt für 0.1.2-dev ohne automatische Halte-PWM.
 
 Die Taster SW1 bis SW4 sind am ersten Muster noch unbestückt. Die separate Debug-App ermöglicht den Relaistest ohne Taster. Der Bootloader bleibt 0.1.0. In Campertronic Produktion 1.14.0 im Adminmodus unter Entwicklerprogrammierung das Profil 2002 / Rev. 0.21 wählen und Debug aktivieren. Vor dem Programmieren FW 0.1.2 DEBUG und Boot 0.1.0 prüfen. Ohne Debug bleibt das veröffentlichte 0.1.0-Paket ohne Schaltkonsole ausgewählt.
 
@@ -80,7 +80,7 @@ Am Prüfstand zuerst version, stat und can lesen. N2K=2 bedeutet, dass die lokal
 
 Kanalnummern 1 bis 4. Ohne Last erst stat, dann pro Kanal on und off testen. LED und Kontakt separat prüfen. Die Anzeige liefert keine mechanische Rückmeldung. Bei Startoption last werden auch UART-Schaltungen nach zwei Sekunden Ruhe gespeichert. Zum Abschluss off all senden, drei Sekunden warten und stat prüfen. Die Konsole benötigt keine Anmeldung und ist nur für den lokalen Prüfstand vorgesehen.
 
-Der Build mit **./tools/build.ps1 -Uart** legt die Testdateien getrennt in build/v0.1.5-dev ab. Beim normalen Build ist RELAY_UART ausgeschaltet. Die Produktion nutzt eine fest geprüfte BIN mit UID-Bindung. Für ein bestehendes Gerät mit Bootloader ist auch die separate LDIMG per CAN nutzbar.
+Der Build mit **./tools/build.ps1 -Uart** legt die Testdateien getrennt in build/v0.1.6-dev ab. Beim normalen Build ist RELAY_UART ausgeschaltet. Die Produktion nutzt eine fest geprüfte BIN mit UID-Bindung. Für ein bestehendes Gerät mit Bootloader ist auch die separate LDIMG per CAN nutzbar.
 
 ## Erstprogrammierung
 
@@ -146,7 +146,7 @@ git submodule update --init
 ./tools/build.ps1
 ~~~
 
-Getestet mit CMake 4.3, Ninja, Visual Studio Build Tools 2026, Python 3.14 und GNU Tools for STM32 15.3.1+st.1 unter Windows. Cube-Packs unter %LOCALAPPDATA%/stm32cube/packs mit CMSIS 6.4.0, STM32C5 DFP und HAL 2.2.0 sowie syscalls 2.0.2. Der Build prüft den Bibliotheks-Commit, baut beide Images, führt die Hosttests aus und überträgt das erzeugte Image im Simulator. Die lokalen Ausgaben liegen in build/v0.1.5. Für den veröffentlichten Stand vor dem Build den Tag v0.1.0 wählen. Die ELF-Dateien sind für lokales Debugging.
+Getestet mit CMake 4.3, Ninja, Visual Studio Build Tools 2026, Python 3.14 und GNU Tools for STM32 15.3.1+st.1 unter Windows. Cube-Packs unter %LOCALAPPDATA%/stm32cube/packs mit CMSIS 6.4.0, STM32C5 DFP und HAL 2.2.0 sowie syscalls 2.0.2. Der Build prüft den Bibliotheks-Commit, baut beide Images, führt die Hosttests aus und überträgt das erzeugte Image im Simulator. Die lokalen Ausgaben liegen in build/v0.1.6. Für den veröffentlichten Stand vor dem Build den Tag v0.1.0 wählen. Die ELF-Dateien sind für lokales Debugging.
 
 ## CubeMX2 neu generieren
 

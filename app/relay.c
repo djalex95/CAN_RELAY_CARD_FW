@@ -5,11 +5,11 @@
 #define APP_TEXT "0.1.3-bench"
 #define APP_VERSION 0x103u
 #elif defined(RELAY_UART)
-#define APP_TEXT "0.1.5-dev"
-#define APP_VERSION 0x105u
+#define APP_TEXT "0.1.6-dev"
+#define APP_VERSION 0x106u
 #else
-#define APP_TEXT "0.1.5"
-#define APP_VERSION 0x105u
+#define APP_TEXT "0.1.6"
+#define APP_VERSION 0x106u
 #endif
 #include "n2k_persistence.h"
 #include <string.h>
