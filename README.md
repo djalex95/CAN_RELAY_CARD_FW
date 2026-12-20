@@ -63,6 +63,12 @@ Der Build mit **./tools/build.ps1 -Uart** legt die Testdateien getrennt in build
 
 Die BIN im Release ist eine **ungebundene Stationsvorlage**. Nur die Station ergänzt die UID und Prüfsumme des Bootloaders. Direktes Schreiben der BIN mit CubeProgrammer führt zu einem Startstopp. Die Station enthält bereits die passende BIN. Das Stationspaket wird separat lokal bereitgestellt. Die LDIMG enthält nur die App und ist für CAN-Updates bestimmt.
 
+## Cerbo GX
+
+Am Testplatz mit Venus OS v3.85 und dbus-n2k-dimmer v1.14 den Treiber als switch auf die passende CAN-Schnittstelle mit 250 kbit/s einstellen. Der Treiber legt die Ausgänge standardmäßig als Dimmer an. Für die Relaiskarte in /data/setupOptions/dbus-n2k-dimmer/config die vorhandenen EXTRA-Argumente beibehalten und für jeden Kanal **--relay-channel NAME:KANAL** ergänzen. NAME durch den 16-stelligen hexadezimalen NMEA-NAME der jeweiligen Karte aus dem Address Claim ersetzen. Die Kanalnummern 0 bis 3 entsprechen K1 bis K4. Der NAME bleibt bei einem Adresswechsel erhalten.
+
+Vor Änderungen die Konfiguration sichern. Mit **svc -t /service/dbus-n2k-dimmer** den Treiber neu starten. Nach der Erkennung sammelt der Treiber acht Sekunden lang die Kanäle. Für jeden SwitchableOutput müssen Settings/Type den Wert 1 und Settings/ValidTypes den Wert 2 haben. Vor Tests mit Last jeden Ausgang einzeln prüfen. Eine D-Bus- oder CAN-Rückmeldung ersetzt keine Kontaktmessung.
+
 ## CAN und Startverhalten
 
 Klassisches CAN mit 29-Bit-IDs und 250 kbit/s. Testadresse 41, Schaltbank 1, vier binäre Kanäle. Die Adresse kann sich bei einem Konflikt ändern. PGN 127502 schaltet, 127501 meldet den Sollzustand der Relais und 127500 die einzelnen Kanäle. Es gibt keine Rückmeldung der mechanischen Kontakte. Auf einem isolierten Prüfbus mit eindeutig zugeordneter Bank testen. Weitere Geräte mit derselben Bank können auf denselben Befehl reagieren.

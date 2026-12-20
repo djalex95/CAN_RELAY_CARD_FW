@@ -2,12 +2,23 @@
 
 Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Release. Die Geräteabnahme steht aus. [Bedienung, Build und Recovery](README.md) · [GitHub-Release](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.0)
 
+## Cerbo-Testplatz · Venus OS v3.85
+
+- [x] dbus-n2k-dimmer v1.14 auf can8 mit 250 kbit/s. Vorher wurden alle vier Kanäle als Dimmer angelegt. Bestehende Konfiguration unter /data/setupOptions/dbus-n2k-dimmer/ gesichert (config.before-relay-20261220-013052). In config nur EXTRA um vier --relay-channel-Argumente für den NMEA-NAME des Musters ergänzt. Treiberdienst neu gestartet.
+- [x] Produkt CAN Relay, DeviceInstance 53, Connected 1. Für alle vier Kanäle Settings/Type 1 und Settings/ValidTypes 2. Über D-Bus jeden Ausgang einzeln eingeschaltet und ausgeschaltet. State/Status wechselte jeweils von 0/0 auf 1/9 und zurück. Unabhängige PCAN-Aufzeichnung von PGN 127501 ergab 01 00 04 00 10 00 40 00 hex als Folge der Zustandsbytes. Abschließend alle vier Ausgänge aus, GPIOB IDR und ODR für PB12 bis PB15 Low, Startoption off.
+- [x] Lokal 233 Treiber- und 140 Codec-Prüfungen ohne Fehler. [Einrichtung weiterer Karten](README.md#cerbo-gx).
+- [ ] Darstellung im grafischen Switch-Panel und Kontaktfunktion separat prüfen. Die Zuordnung gilt für dieses Muster. Weitere Geräte benötigen eigene Einträge.
+
 ## CAN am Muster · 0.1.2-dev
 
 - [x] Isolierter Prüfbus ohne Last, PCAN_USBBUS1 mit 250 kbit/s. Ein Teilnehmer auf Adresse 41, Bank 1. Address Claim und PGN 126996 bestätigen Produkt 2002, CAN Relay, Rev. 0.21 und App 0.1.2-dev. Seriennummer mit dem Muster abgeglichen. INFO meldet Boot 0.1.0, gültiges Image mit 26120 Byte und keinen ECC-Fehler. Startoption off gelesen.
 - [x] PGN 127502 jeweils nur für einen Kanal gesendet. PGN 127501 meldete für K1 bis K4 in Byte 2 nacheinander 01, 04, 10 und 40 hex, nach jedem Ausschalten 00. Abschließende ISO-Abfrage bestätigte 01 00 FF FF FF FF FF FF. PCAN-Status 0. Die Meldungen bestätigen die Sollwerte. Mechanische Kontakte separat messen.
 - [x] PGN 127500 für alle vier Kanäle empfangen. Beim Öffnen des Adapters zunächst gehäufte Meldungen, anschließend etwa eine Meldung je Kanal und Sekunde. Beim Wiederverbindungstest auf angestaute Meldungen achten.
-- [ ] UART gegen CAN-Rückmeldung, Busausfall und Wiederanmeldung testen. CAN-Update am Gerät steht noch aus. Firmware und Startoption wurden beim CAN-Schalttest nicht verändert.
+- [x] Der Anwender hat K1 bis K4 nacheinander klicken gehört. Kontakte unter Last wurden nicht geprüft.
+- [x] Über CAN startup last gesetzt und K1 eingeschaltet. Nach drei Sekunden entsprach der gespeicherte Wert 2. Nach ST-LINK-Reset meldete die Karte last und K1 ein. K1 ausgeschaltet und startup off gesetzt. Nach zweitem Reset waren alle vier Ausgänge aus, Speicherfehlerflag 0.
+- [x] Ausfall des einzigen CAN-Gegenübers simuliert. Bei eingeschaltetem K2 PCAN geschlossen. Nach fünf Sekunden bestätigten PB12 bis PB15 in IDR und ODR weiterhin nur K2 aktiv. Nach Wiederverbindung bestätigte PGN 127501 denselben Zustand. K2 per CAN ausgeschaltet, alle vier Pins Low. Kein erzwungener Bus-off und keine physische Leitungsunterbrechung.
+- [x] Erstes reales CAN-Update am lastfreien Muster mit derselben 0.1.2-dev. LDIMG vorab per SHA-256 abgeglichen. Bootloader 0.1.0 löschte und schrieb die App. 26120 Byte in 5,1 s übertragen und bestätigt. App danach auf Adresse 41, Image gültig, kein ECC-Fehler gemeldet. Per SWD Bootkennung, UID-Bindung, Manifest und App mit dem lokalen Build verglichen. Startoption off und PB12 bis PB15 Low.
+- [ ] UART gegen CAN-Rückmeldung und lokalen Betrieb bei fehlender Gegenstelle separat prüfen.
 
 ## VS Code und CAN-Prüfstand
 
@@ -23,7 +34,7 @@ Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Rel
 - [x] [Shell an J9](README.md#uart-prüfstand-012-dev--j9) mit geräteseitigem Echo, acht Verlaufseinträgen, Cursor, Tab, Abbruch, ch, can und version. start off und start last nutzen dieselbe Speicherfunktion wie CAN. Station 1.14.0 enthält das Debug-Paket. Standardpaket und Bootloader bleiben 0.1.0.
 - [x] Je neun Hosttests mit und ohne UART bestanden, darunter Tests für Eingabefehler, Verlauf, Bearbeiten, Schalten und EEPROM. CAN-Update mit dem Debug-Image simuliert. Laufzeitadressen der Startprüfung im ELF verglichen.
 - [x] Shell und Startoption am Prüfstand laut Rückmeldung erfolgreich getestet.
-- [ ] Isolierter Prüfbus mit 250 kbit/s. Bank und Adresse mit can prüfen, UART-Schaltvorgang in PGN 127501 beobachten, anschließend PGN 127502 senden und Sollwert, Kontakt sowie Rückmeldung vergleichen. Bei Busausfall Zustand prüfen. CAN-Update erst nach erfolgreichem Bustest und mit verfügbarem SWD-Zugang testen. Unterbrechungstest mit BTN4 bis zur Bestückung zurückstellen.
+- [ ] Isolierter Prüfbus mit 250 kbit/s. Bank und Adresse mit can prüfen, UART-Schaltvorgang in PGN 127501 beobachten, anschließend PGN 127502 senden und Sollwert, Kontakt sowie Rückmeldung vergleichen. Bei Busausfall Zustand prüfen. Erster CAN-Updateversuch erfolgreich, siehe Prüfprotokoll oben. Unterbrechungstest mit BTN4 bis zur Bestückung zurückstellen.
 
 ## UART-Prüfstand nach Firmware 0.1.0
 
@@ -77,6 +88,6 @@ Stand 16.12.2026 · Board 2002 Rev. 0.21 · STM32C552CET6. Erster Prüfstand-Rel
 1. [ ] ST-LINK mit NRST, Profil 2002 / 0.21, alle Taster frei. Flash- und Startprüfung protokollieren. Nach Kaltstart müssen alle Kanäle aus sein.
 2. [ ] Taster einzeln kurz und lang betätigen. Pro Druck genau ein Wechsel. Kanal-LED und Kontakt separat prüfen.
 3. [x] Adresse, Produkt und Schaltbefehle auf isoliertem Bus geprüft. PGN 127502 mit 01 FD FF FF FF FF FF FF schaltet nur Kanal 1 ein, 01 FC FF FF FF FF FF FF wieder aus. PGN 127501 für alle vier Kanäle bestätigt.
-4. [ ] CAN trennen, Schaltzustand prüfen, lokal umschalten und wieder verbinden. Adresskonflikt und Wiederanmeldung prüfen.
+4. [ ] Zusätzlich zum PCAN-Ausfall die Leitung trennen, lokal umschalten und wieder verbinden. Adresskonflikt und Wiederanmeldung prüfen.
 5. [ ] startup last setzen, Kanäle 1 und 3 einschalten, drei Sekunden warten, Versorgung neu starten. Anschließend startup off setzen und Neustart wiederholen. EEPROM-Fehler und Unterbrechung beim Speichern prüfen.
 6. [ ] CAN-Update mit dem Release-Image durchführen. Übertragung im zweiten Lauf unterbrechen, mit BTN4 neu starten und das Image erneut senden. Prüfen, dass alle Ausgänge im Bootloader aus bleiben. Danach Version, Startoption und Taster nochmals prüfen.
