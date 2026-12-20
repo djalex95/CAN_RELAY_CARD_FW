@@ -2,16 +2,20 @@
 #include "relay.h"
 #ifdef RELAY_COIL_BENCH
 #include "coil_bench.h"
+#else
+#include "coil_drive.h"
 #endif
 #ifdef RELAY_UART
 #include "console.h"
 #endif
+#include "heartbeat.h"
 #include "boot_shared.h"
 #include "mx_fdcan1.h"
 #include "mx_i2c1.h"
 #include "n2k_stm32_hal2.h"
 
 static Relay card;
+static Heartbeat heartbeat;
 static hal_fdcan_handle_t *can;
 volatile uint32_t relay_alive;
 
@@ -33,9 +37,11 @@ static bool output(void *ctx, uint8_t ch, bool on, uint8_t duty)
     if (ch >= 4 || duty != 100) return false;
 #ifdef RELAY_COIL_BENCH
     if (ch == 0) coil_cancel();
-#endif
     GPIOB->BSRR = 1u << ((on ? 12u : 28u) + ch);
     return true;
+#else
+    return coil_drive_set(ch,on);
+#endif
 }
 
 static unsigned keys(void)
@@ -53,6 +59,9 @@ static bool bus(uint32_t now)
         retry = now + 1000;
         if (!can) can = mx_fdcan1_init();
         if (!can || HAL_FDCAN_Start(can) != HAL_OK) return false;
+        /* Poll the transmission-complete flag. No FDCAN NVIC IRQ. */
+        FDCAN1->IR = FDCAN_IR_TC;
+        FDCAN1->TXBTIE = FDCAN_TXBTIE_TIE;
         card.node.callbacks.context = can;
         GPIOA->BSRR = 1u << 26; /* PA10 low */
         online = true;
@@ -66,9 +75,13 @@ static bool bus(uint32_t now)
         can = NULL;
         online = false;
         retry = now + 1000;
+        heartbeat_update(&heartbeat,now,false,false);
         n2k_restart_claim(&card.node);
         return false;
     }
+    bool sent = (FDCAN1->IR & FDCAN_IR_TC) != 0;
+    if (sent) FDCAN1->IR = FDCAN_IR_TC;
+    heartbeat_update(&heartbeat,now,status.error_status != HAL_FDCAN_ERROR_PASSIVE,sent);
     n2k_frame frame;
     for (unsigned i=0; i<16 && n2k_hal2_receive(can, &frame); i++)
     {
@@ -103,8 +116,10 @@ static void enter_bootloader(void)
 {
 #ifdef RELAY_COIL_BENCH
     coil_cancel();
-#endif
     GPIOB->BSRR = 0xf0000000u;
+#else
+    coil_drive_stop();
+#endif
     uint32_t start = HAL_GetTick();
     while ((card.node.tx_count || n2k_hal2_tx_pending(can)) && HAL_GetTick()-start < 300u)
         n2k_poll(&card.node, HAL_GetTick());
@@ -122,6 +137,13 @@ int main(void)
 {
     uint32_t serial = serial_number();
     if (mx_system_init() != SYSTEM_OK) for (;;) {}
+#ifndef RELAY_COIL_BENCH
+    /* relay_init can restore outputs immediately from EEPROM. */
+    if (!coil_drive_init()) {
+        GPIOA->BSRR = 1u << 6;
+        for (;;) {}
+    }
+#endif
     can = mx_fdcan1_gethandle();
     n2k_m24c04 ee = {mx_i2c1_i2c_gethandle(), 0x50, read_bank,
                      n2k_hal2_eeprom_write, n2k_hal2_eeprom_ready};
@@ -147,7 +169,7 @@ int main(void)
             previous = now;
             relay_keys(&card, keys(), now);
             relay_save(&card, now);
-            GPIOA->BSRR = 1u << ((now / 500u) & 1u ? 7 : 23);
+            GPIOA->BSRR = 1u << (heartbeat_on(&heartbeat,now,ready) ? 7 : 23);
             GPIOA->BSRR = 1u << ((!ready || card.storage_error) ? 6 : 22);
             relay_alive = now;
         }

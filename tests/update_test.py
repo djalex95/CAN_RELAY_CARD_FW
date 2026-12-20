@@ -9,7 +9,7 @@ import can_update as cu
 
 args = ["--interface","pipe","--pipe",shlex.quote(Path(sys.argv[1]).as_posix()),"--gap-ms","0"]
 payload = struct.pack("<II", 0x20010000, cu.APP_BASE+65) + bytes(509)
-header = struct.pack("<4s7I", b"LDIM",1,cu.PRODUCT,cu.APP_BASE,258 if sys.argv[2]=="1" else 256,256,len(payload),zlib.crc32(payload))
+header = struct.pack("<4s7I", b"LDIM",1,cu.PRODUCT,cu.APP_BASE,0x104,256,len(payload),zlib.crc32(payload))
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp)/"test.ldimg"
     path.write_bytes(header+struct.pack("<I12x",zlib.crc32(header))+payload)

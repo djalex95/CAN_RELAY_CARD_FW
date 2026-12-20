@@ -1,8 +1,15 @@
 # CAN-Relaiskarte 2002 · Rev. 0.21 · STM32C552CET6
 
-## Stand 20.12.2026 · Pause nach der K1-Messreihe
+## Entwicklungsstand 0.1.4 · feature/relay-hold-pwm
 
-**Letzter verifizierter Gerätestand:** App 0.1.2-dev und Bootloader 0.1.0, alle vier Ausgänge aus, Startoption off. Die Prüf-App 0.1.3-bench ist separat baubar. Die reguläre Firmware schaltet die Spulen weiterhin mit voller Spannung. Der veröffentlichte [Release v0.1.0](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.0) bleibt unverändert. Kein neuer Release vor Abschluss der Prüfungen.
+- [x] Messreihe auf Wunsch beendet. Reguläre App mit und ohne UART mit unabhängiger Anzugszeit für K1 bis K4. [Defines](app/relay_config.h) für 20000 Hz, 200 ms volle Ansteuerung und 50 % Halte-PWM. Keine Änderung der binären CAN-Schaltbefehle. Separater K1-Prüfstand bleibt getrennt.
+- [x] HB wie beim Dimmer mit 100/1900 ms ohne bestätigte Kommunikation und 800/200 ms bei gültiger Adresse und bestätigter Übertragung innerhalb der letzten 3 s. Error-Passive und Bus-off löschen die Bestätigung. ERR zeigt fehlende NMEA-Bereitschaft, EEPROM-Fehler und zusätzlich einen fehlgeschlagenen Timerstart an.
+- [x] Je 14 Hosttests mit und ohne UART bestanden, darunter simulierte TIM2-Register, versetztes Zuschalten, erneute Ein-Befehle, Ausschalten, Bootloader-Stopp, alternative Defines und HB-Zeitüberlauf. Beide Updates im CAN-Simulator bestanden. Prüfbuild kompiliert. Keine neue Hardwaremessung, keine Programmierung und kein Release.
+- [ ] Vor Freigabe am Gerät PWM-Timing unter Buslast, parallele und versetzte Anzüge, EEPROM-Restore sowie HB bei fehlender und wiederkehrender CAN-Bestätigung prüfen. Produktionsstation 1.14.0 enthält weiter die früheren Pakete. VS-Code-Flash-Tasks bauen 0.1.4-dev.
+
+## Gerätestand nach der K1-Messreihe
+
+**Letzter verifizierter Gerätestand:** App 0.1.2-dev und Bootloader 0.1.0, alle vier Ausgänge aus, Startoption off. Die Prüf-App 0.1.3-bench ist separat baubar. Die installierte 0.1.2-dev schaltet die Spulen weiterhin mit voller Spannung. Der veröffentlichte [Release v0.1.0](https://github.com/djalex95/CAN_RELAY_CARD_FW/releases/tag/v0.1.0) bleibt unverändert. Kein neuer Release vor Abschluss der Prüfungen.
 
 | Bereich | Ergebnis |
 |---|---|
@@ -45,7 +52,7 @@ OK bedeutet hörbar durchgehender Kontakt während der Ansteuerung, danach wiede
 
 Prüfbuild 0.1.3-bench mit LDIMG-SHA256 81205ffef12c13507ab1efbe3140d26a2cfe2d24df7c9e4f1d436ae527ce451f. Auslösung per ST-LINK. Pro Lauf 104000 High-Abtastungen, bei reduzierter PWM jeweils 100000 Low-Abtastungen, keine verpassten Vergleichsereignisse gemeldet. PGN 127501 jeweils nach rund 5,2 s wieder aus. Alle elf Hosttests bestanden. Nach der Messreihe bytegleiche 0.1.2-dev über CAN wiederhergestellt, Bootkennung und App per SWD verifiziert. Startoption off, alle vier Ausgänge Low.
 
-### Beim nächsten Termin
+### Zurückgestellte Prüfungen vor einer Freigabe
 
 1. Stabilität und Temperatur bei 100 % und reduzierter Haltestufe über längere Zeit vergleichen. Für die Versuchsreihe Spulenstrom und Kontaktunterbrechungen zeitaufgelöst erfassen. J9-Verbindung überprüfen.
 2. K2 bis K4 separat prüfen. Der derzeitige Kurztest ist auf K1 beschränkt. Keine der reduzierten Stufen ist für Lastbetrieb freigegeben.
@@ -104,14 +111,14 @@ Rev. 0.21, K1 ohne Last, 12 V. Bestückung nach Projektunterlagen TE PE014005, 5
 ## Interaktive UART-Shell 0.1.2-dev · lokaler Prüfstand
 
 - [x] Am Muster mit 0.1.1-dev wurden die UART-Befehle und das Schalten der Relais vom Anwender bestätigt. Die Einzelprüfung der Kontakte und LEDs bleibt offen.
-- [x] [Shell an J9](README.md#uart-prüfstand-012-dev--j9) mit geräteseitigem Echo, acht Verlaufseinträgen, Cursor, Tab, Abbruch, ch, can und version. start off und start last nutzen dieselbe Speicherfunktion wie CAN. Station 1.14.0 enthält das Debug-Paket. Standardpaket und Bootloader bleiben 0.1.0.
+- [x] [Shell an J9](README.md#uart-prüfstand--j9) mit geräteseitigem Echo, acht Verlaufseinträgen, Cursor, Tab, Abbruch, ch, can und version. start off und start last nutzen dieselbe Speicherfunktion wie CAN. Station 1.14.0 enthält das Debug-Paket. Standardpaket und Bootloader bleiben 0.1.0.
 - [x] Je neun Hosttests mit und ohne UART bestanden, darunter Tests für Eingabefehler, Verlauf, Bearbeiten, Schalten und EEPROM. CAN-Update mit dem Debug-Image simuliert. Laufzeitadressen der Startprüfung im ELF verglichen.
 - [x] Shell und Startoption am Prüfstand laut Rückmeldung erfolgreich getestet.
 - [ ] Isolierter Prüfbus mit 250 kbit/s. Bank und Adresse mit can prüfen, UART-Schaltvorgang in PGN 127501 beobachten, anschließend PGN 127502 senden und Sollwert, Kontakt sowie Rückmeldung vergleichen. Bei Busausfall Zustand prüfen. Erster CAN-Updateversuch erfolgreich, siehe Prüfprotokoll oben. Abbruch und Wiederherstellung ohne Taster bestanden. BTN4-Test optional.
 
 ## UART-Prüfstand nach Firmware 0.1.0
 
-- [x] SW1 bis SW4 am Muster noch unbestückt. Separate App 0.1.1-dev für den [Test an J9](README.md#uart-prüfstand-012-dev--j9). USART2 115200 8N1, Interrupt-Ringpuffer, Verwerfen fehlerhafter Eingaben bis Zeilenende und nicht blockierende Ausgabe. Alle Schaltbefehle verwenden n2k_set_output. Bootloader unverändert.
+- [x] SW1 bis SW4 am Muster noch unbestückt. Separate App 0.1.1-dev für den [Test an J9](README.md#uart-prüfstand--j9). USART2 115200 8N1, Interrupt-Ringpuffer, Verwerfen fehlerhafter Eingaben bis Zeilenende und nicht blockierende Ausgabe. Alle Schaltbefehle verwenden n2k_set_output. Bootloader unverändert.
 - [x] Neun Hosttests einschließlich Kommando-, Fehler- und Kanaltests. Produktionsmanifest und simuliertes CAN-Update mit 0.1.1-dev geprüft. 84 Stationstests und Paketprüfung von Campertronic Produktion 1.13.0 erfolgreich. Die lokale Station enthält das unveränderte Release und die Debug-Variante.
 - [ ] K1 bis K4 einzeln, Kanal-LEDs, Kontakte und CAN-Status am Gerät prüfen. Der Tastertest bleibt bis zur Bestückung offen.
 

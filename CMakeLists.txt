@@ -64,6 +64,8 @@ if(RELAY_COIL_BENCH)
     endif()
     target_sources(can_relay_card PRIVATE app/coil_bench.c)
     target_compile_definitions(can_relay_card PRIVATE RELAY_COIL_BENCH=1)
+else()
+    target_sources(can_relay_card PRIVATE app/coil_drive.c)
 endif()
 
 option(RELAY_UART "Enable J9 bench console in the development image" OFF)
