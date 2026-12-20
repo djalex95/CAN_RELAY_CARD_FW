@@ -12,13 +12,13 @@ $pin = (Get-Content tools/ci/nmea2000.ref -Raw).Trim()
 if ((git -C lib/NMEA2000-STM32 rev-parse HEAD) -ne $pin) { throw 'NMEA submodule revision mismatch' }
 $preset = 'release_GCC_STM32C552CET6'
 $buildDir = 'build/host'
-$label = '0.1.4'
+$label = '0.1.5'
 $option = '-DRELAY_UART=OFF'
 $package = @('tools/package.py')
 if ($Uart) {
     $preset = 'relay_uart'
     $buildDir = 'build/host-uart'
-    $label = '0.1.4-dev'
+    $label = '0.1.5-dev'
     $option = '-DRELAY_UART=ON'
     $package += '--uart'
 }

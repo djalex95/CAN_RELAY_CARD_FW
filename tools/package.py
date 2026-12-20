@@ -15,7 +15,7 @@ bench = sys.argv[1:] == ["--coil"]
 uart = bench or sys.argv[1:] == ["--uart"]
 if sys.argv[1:] and not uart:
     raise SystemExit("usage: package.py [--uart|--coil]")
-label = "0.1.3-bench" if bench else "0.1.4-dev" if uart else "0.1.4"
+label = "0.1.3-bench" if bench else "0.1.5-dev" if uart else "0.1.5"
 src = root / "build" / ("relay_coil" if bench else "relay_uart" if uart else "release_GCC_STM32C552CET6")
 dest = root / "build" / ("v"+label)
 dest.mkdir(exist_ok=True)
@@ -29,7 +29,7 @@ raw = (src / "relay.bin").read_bytes()
 sp, pc = struct.unpack_from("<II", raw)
 product = 0x524c0021
 version = 0x100
-app_version = 0x103 if bench else 0x104
+app_version = 0x103 if bench else 0x105
 if (b"UART ready" in raw) != uart or label.encode() not in raw:
     raise ValueError("Wrong firmware variant")
 if not (0x20000000 <= counter < sp <= 0x20020000 and pc & 1 and

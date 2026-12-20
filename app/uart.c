@@ -43,12 +43,15 @@ void uart_start(void)
 #ifdef RELAY_COIL_BENCH
     enqueue("CAN Relay 0.1.3-bench UART ready | K1 unloaded only\r\n" PROMPT);
 #else
-    enqueue("CAN Relay 0.1.4-dev UART ready | help\r\n" PROMPT);
+    enqueue("CAN Relay 0.1.5-dev UART ready | help\r\n" PROMPT);
 #endif
 }
 
 void uart_poll(Relay *r)
 {
+#ifndef RELAY_COIL_BENCH
+    if (!NVIC_GetEnableIRQ(USART2_IRQn)) NVIC_EnableIRQ(USART2_IRQn);
+#endif
     if (queued && (USART2->ISR & USART_ISR_TXE)) {
         USART2->TDR = tx[sent];
         sent = (sent+1)%sizeof tx;

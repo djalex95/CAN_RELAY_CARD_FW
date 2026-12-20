@@ -8,6 +8,46 @@
  * sections below touch the masks. No EEPROM or CAN calls from the ISR. */
 static volatile uint32_t enabled, holding, remaining[4];
 
+/* Readable via SWD. Count actual update interrupts and NVIC repairs. */
+static volatile uint32_t coil_irq_updates, coil_irq_repairs, coil_irq_stalls;
+static uint32_t last_updates, last_progress;
+static bool watching, stalled;
+
+static void arm_irq(void)
+{
+    NVIC_SetPriority(TIM2_IRQn, 1);
+    NVIC_EnableIRQ(TIM2_IRQn);
+}
+
+/* Main context only. A debugger can clear the NVIC while TIM2 keeps
+ * counting. Preserve pending edges, pull-in counters and the PWM phase. */
+bool coil_drive_service(uint32_t now)
+{
+    if (!enabled || RELAY_HOLD_PERCENT == 100u) return true;
+    if (!NVIC_GetEnableIRQ(TIM2_IRQn) || NVIC_GetPriority(TIM2_IRQn) != 1u) {
+        ++coil_irq_repairs;
+        arm_irq();
+    }
+    uint32_t updates = coil_irq_updates;
+    if (!watching || updates != last_updates) {
+        watching = true;
+        last_updates = updates;
+        last_progress = now;
+        stalled = false;
+    } else if (now - last_progress >= 3u + 2000u / RELAY_PWM_HZ) {
+        /* No progress for at least two periods plus tick margin. Keep
+         * commanded coils energized at nominal drive until IRQ recovery. */
+        if (!stalled) ++coil_irq_stalls;
+        stalled = true;
+        GPIOB->BSRR = enabled;
+        TIM2->DIER = TIM_DIER_UIE | TIM_DIER_CC1IE;
+        TIM2->CR1 = TIM_CR1_CEN;
+        arm_irq();
+        last_progress = now;
+    }
+    return !stalled;
+}
+
 bool coil_drive_init(void)
 {
     GPIOB->BSRR = OUTPUTS << 16;
@@ -25,13 +65,13 @@ bool coil_drive_init(void)
     TIM2->SR = 0;
     (void)TIM2->SR;
     NVIC_ClearPendingIRQ(TIM2_IRQn);
-    NVIC_SetPriority(TIM2_IRQn, 1);
-    NVIC_EnableIRQ(TIM2_IRQn);
+    arm_irq();
     return true;
 }
 
 static void idle(void)
 {
+    watching = false;
     TIM2->CR1 = 0;
     TIM2->DIER = 0;
     TIM2->SR = 0;
@@ -65,6 +105,8 @@ bool coil_drive_set(unsigned channel, bool on)
          * periods toward the minimum pull-in time for a new channel. */
         remaining[channel] = RELAY_PULL_CYCLES + (enabled != 0u);
         if (!enabled && RELAY_HOLD_PERCENT < 100u) {
+            NVIC_ClearPendingIRQ(TIM2_IRQn);
+            arm_irq();
             TIM2->CNT = 0;
             TIM2->SR = 0;
             TIM2->DIER = TIM_DIER_UIE | TIM_DIER_CC1IE;
@@ -82,6 +124,7 @@ void TIM2_IRQHandler(void)
     TIM2->SR = ~flags;
     if (!flags || !enabled) return;
     if (flags & TIM_SR_UIF) {
+        ++coil_irq_updates;
         uint32_t pulling = enabled & ~holding;
         if (pulling) {
             for (unsigned i=0; i<4; ++i) {

@@ -1,6 +1,6 @@
 # CAN Relay 2002 · Rev. 0.21
 
-Lokaler Entwicklungsstand 0.1.4 für die vier Relais des STM32C552CET6 mit 8-MHz-Quarz. App und CAN-Bootloader verwenden dieselbe NMEA2000-STM32-Bibliothek wie der CAN LED-Dimmer. Bluetooth ist nicht enthalten. [Arbeitsstand und Prüfplan](STATUS.md).
+Lokaler Entwicklungsstand 0.1.5 für die vier Relais des STM32C552CET6 mit 8-MHz-Quarz. App und CAN-Bootloader verwenden dieselbe NMEA2000-STM32-Bibliothek wie der CAN LED-Dimmer. Bluetooth ist nicht enthalten. [Arbeitsstand und Prüfplan](STATUS.md).
 
 ## Spulenansteuerung ab 0.1.4
 
@@ -14,6 +14,8 @@ Die reguläre App mit und ohne UART verwendet für K1 bis K4 [app/relay_config.h
 
 TIM2 läuft mit 144 MHz. Seine Interrupts schalten PB12 bis PB15 über GPIO. Der Treiber reserviert bei PWM mindestens 5 µs je Schaltphase. Der Anzug läuft pro Kanal unabhängig, auch nach EEPROM-Wiederherstellung. Ein erneuter Ein-Befehl verlängert einen laufenden Anzug nicht. Aus schaltet sofort ab. Vor dem Bootloader-Wechsel stoppt die App den Timer und setzt alle vier Ausgänge Low. Die Spulen-PWM bleibt für NMEA2000 und Cerbo unsichtbar. Diese stellen jeden Kanal als Ein/Aus-Schalter dar.
 
+Ab 0.1.5 prüft die Hauptschleife bei aktiver PWM die NVIC-Freigabe und Priorität von TIM2. Bleiben die Update-Interrupts bei 20 kHz für mindestens 3 ms laut Systemtick aus, legt sie die eingeschalteten Kanäle auf volle Ansteuerung und startet den Timer erneut. Sobald die Interrupts wieder laufen, übernimmt die PWM. Bei einem dauerhaften Fehler kann der Strom entsprechend steigen. Ein angehaltener Prozessor kann die GPIO-PWM und ihre Überwachung nicht ausführen. Für Zeitmessungen externe Messgeräte verwenden.
+
 Die Voreinstellung ist ein Entwicklungswert für die Prüfung ohne Last. Die Kurzversuche an K1 ersetzen keine Langzeit- oder Temperaturprüfung. Der separate Prüfbuild relay_coil verwendet weiterhin sein eigenes Zeitlimit.
 
 ## LED-Anzeige
@@ -21,7 +23,7 @@ Die Voreinstellung ist ein Entwicklungswert für die Prüfung ohne Last. Die Kur
 | LED | Verhalten in der App |
 |---|---|
 | HB, PA7 | Ohne bestätigte Kommunikation 100 ms an und 1900 ms aus. Bei funktionierendem Bus 800 ms an und 200 ms aus. |
-| ERR, PA6 | Leuchtet bei fehlender NMEA-Bereitschaft oder Speicherfehler. Bei fehlgeschlagenem Start von TIM2 leuchtet ERR dauerhaft und die Ausgänge bleiben aus. |
+| ERR, PA6 | Leuchtet bei fehlender NMEA-Bereitschaft, Speicherfehler oder erkanntem Stillstand der PWM. Bei fehlgeschlagenem Start von TIM2 leuchtet ERR dauerhaft und die Ausgänge bleiben aus. |
 
 Für den langen HB-Impuls müssen die NMEA-Adresse beansprucht und eine eigene CAN-Übertragung innerhalb der letzten drei Sekunden bestätigt worden sein. Error-Passive oder Bus-off setzt die Bestätigung zurück. Die Bestätigung belegt keinen bestimmten Empfänger. Ein fehlender CAN-Partner allein muss ERR nicht einschalten. ERR überwacht keine mechanischen Kontakte. Im Bootloader zeigt ERR ein fehlendes gültiges App-Image oder einen Initialisierungsfehler an. Die HB-Doppelblitze des Bootloaders bleiben unverändert.
 
@@ -43,13 +45,13 @@ Für die Erstprogrammierung und Bootloader-Recovery weiter das Produktionstool v
 ### Erster CAN-Test ohne Last
 
 1. Relaiskarte und PCAN-USB auf einem eigenen, beidseitig terminierten Prüfbus verbinden. Klassisches CAN mit 250 kbit/s. Für die PCAN-Aufgaben den PEAK-Treiber und python-can installieren.
-2. **CAN Info** ausführen. Je nach verwendetem Paket App 0.1.4 bzw. 0.1.2, Bootloader 0.1.0 und die tatsächlich beanspruchte Adresse prüfen.
+2. **CAN Info** ausführen. Je nach verwendetem Paket App 0.1.5 bzw. 0.1.2, Bootloader 0.1.0 und die tatsächlich beanspruchte Adresse prüfen.
 3. **CAN Schaltstatus anzeigen** starten. Per UART **ch 1 on** und **ch 1 off** senden. Bei Standardkonfiguration für Adresse 41 und Bank 1 den Wechsel von K1 verfolgen. Kontakt separat prüfen. Mit K2 bis K4 wiederholen. Die Anzeige liest die ersten vier Kanäle aller Schaltbanken, daher Sender und Bank beachten.
 4. Anzeige beenden. **CAN Startoption lesen** mit **stat** vergleichen. Danach PGN 127502 von einem zweiten Teilnehmer testen. Vor dem ersten CAN-Update die eindeutige Gerätezuordnung prüfen und SWD für die Wiederherstellung bereithalten.
 
 ## UART-Prüfstand · J9
 
-Für 0.1.4-dev den VS-Code-Task oder die lokal gebaute LDIMG verwenden. Die nachfolgende Stationsanleitung gilt für 0.1.2-dev ohne automatische Halte-PWM.
+Für 0.1.5-dev den VS-Code-Task oder die lokal gebaute LDIMG verwenden. Die nachfolgende Stationsanleitung gilt für 0.1.2-dev ohne automatische Halte-PWM.
 
 Die Taster SW1 bis SW4 sind am ersten Muster noch unbestückt. Die separate Debug-App ermöglicht den Relaistest ohne Taster. Der Bootloader bleibt 0.1.0. In Campertronic Produktion 1.14.0 im Adminmodus unter Entwicklerprogrammierung das Profil 2002 / Rev. 0.21 wählen und Debug aktivieren. Vor dem Programmieren FW 0.1.2 DEBUG und Boot 0.1.0 prüfen. Ohne Debug bleibt das veröffentlichte 0.1.0-Paket ohne Schaltkonsole ausgewählt.
 
@@ -78,7 +80,7 @@ Am Prüfstand zuerst version, stat und can lesen. N2K=2 bedeutet, dass die lokal
 
 Kanalnummern 1 bis 4. Ohne Last erst stat, dann pro Kanal on und off testen. LED und Kontakt separat prüfen. Die Anzeige liefert keine mechanische Rückmeldung. Bei Startoption last werden auch UART-Schaltungen nach zwei Sekunden Ruhe gespeichert. Zum Abschluss off all senden, drei Sekunden warten und stat prüfen. Die Konsole benötigt keine Anmeldung und ist nur für den lokalen Prüfstand vorgesehen.
 
-Der Build mit **./tools/build.ps1 -Uart** legt die Testdateien getrennt in build/v0.1.4-dev ab. Beim normalen Build ist RELAY_UART ausgeschaltet. Die Produktion nutzt eine fest geprüfte BIN mit UID-Bindung. Für ein bestehendes Gerät mit Bootloader ist auch die separate LDIMG per CAN nutzbar.
+Der Build mit **./tools/build.ps1 -Uart** legt die Testdateien getrennt in build/v0.1.5-dev ab. Beim normalen Build ist RELAY_UART ausgeschaltet. Die Produktion nutzt eine fest geprüfte BIN mit UID-Bindung. Für ein bestehendes Gerät mit Bootloader ist auch die separate LDIMG per CAN nutzbar.
 
 ## Erstprogrammierung
 
@@ -144,7 +146,7 @@ git submodule update --init
 ./tools/build.ps1
 ~~~
 
-Getestet mit CMake 4.3, Ninja, Visual Studio Build Tools 2026, Python 3.14 und GNU Tools for STM32 15.3.1+st.1 unter Windows. Cube-Packs unter %LOCALAPPDATA%/stm32cube/packs mit CMSIS 6.4.0, STM32C5 DFP und HAL 2.2.0 sowie syscalls 2.0.2. Der Build prüft den Bibliotheks-Commit, baut beide Images, führt die Hosttests aus und überträgt das erzeugte Image im Simulator. Die lokalen Ausgaben liegen in build/v0.1.4. Für den veröffentlichten Stand vor dem Build den Tag v0.1.0 wählen. Die ELF-Dateien sind für lokales Debugging.
+Getestet mit CMake 4.3, Ninja, Visual Studio Build Tools 2026, Python 3.14 und GNU Tools for STM32 15.3.1+st.1 unter Windows. Cube-Packs unter %LOCALAPPDATA%/stm32cube/packs mit CMSIS 6.4.0, STM32C5 DFP und HAL 2.2.0 sowie syscalls 2.0.2. Der Build prüft den Bibliotheks-Commit, baut beide Images, führt die Hosttests aus und überträgt das erzeugte Image im Simulator. Die lokalen Ausgaben liegen in build/v0.1.5. Für den veröffentlichten Stand vor dem Build den Tag v0.1.0 wählen. Die ELF-Dateien sind für lokales Debugging.
 
 ## CubeMX2 neu generieren
 

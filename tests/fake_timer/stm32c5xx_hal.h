@@ -23,8 +23,11 @@ static inline Timer *tim2(void)
 #define TIM_EGR_UG 1u
 #define RCC_APB1LENR_TIM2EN 1u
 #define NVIC_ClearPendingIRQ(x) ((void)0)
-#define NVIC_SetPriority(x,y) ((void)0)
-#define NVIC_EnableIRQ(x) ((void)0)
+extern unsigned priority, irq_enabled;
+#define NVIC_SetPriority(x,y) (priority=(y))
+#define NVIC_EnableIRQ(x) (irq_enabled=1)
+#define NVIC_GetPriority(x) priority
+#define NVIC_GetEnableIRQ(x) irq_enabled
 #define __get_PRIMASK() masked
 #define __disable_irq() (masked=1)
 #define __set_PRIMASK(x) (masked=(x))

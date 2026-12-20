@@ -7,7 +7,7 @@
 Timer timer;
 Pins pins;
 Clock clocks;
-unsigned masked;
+unsigned masked, priority, irq_enabled;
 void TIM2_IRQHandler(void);
 
 static unsigned edge(unsigned flag)
@@ -39,18 +39,29 @@ int main(void)
     CHECK(coil_drive_init() && !timer.CR1);
     CHECK(!coil_drive_set(4,true));
     CHECK(timer.ARR+1==RELAY_PERIOD_TICKS && timer.CCR1==RELAY_HIGH_TICKS);
+    irq_enabled = priority = 0;
     CHECK(coil_drive_set(0,true) && pins.BSRR==0x1000 && !masked);
     if (RELAY_HOLD_PERCENT==100) {
         CHECK(!timer.CR1 && !timer.DIER);
         CHECK(coil_drive_set(0,false) && pins.BSRR==0x10000000u);
         return 0;
     }
-    CHECK(timer.CR1==1 && timer.DIER==3);
+    CHECK(timer.CR1==1 && timer.DIER==3 && irq_enabled && priority==1);
+    CHECK(coil_drive_service(UINT32_MAX-1));
+    irq_enabled = priority = 0;
+    timer.SR = 3;
+    CHECK(coil_drive_service(0) && irq_enabled && priority==1 && timer.SR==3);
+    timer.CR1 = timer.DIER = 0;
+    pins.BSRR = 0;
+    CHECK(!coil_drive_service(1) && pins.BSRR==0x1000 && timer.CR1 && timer.DIER==3);
     for (unsigned i=0; i<RELAY_PULL_CYCLES; i++) {
         CHECK(edge(TIM_SR_CC1IF)==0);
         if (i==10) CHECK(coil_drive_set(0,true));
         edge(TIM_SR_UIF);
     }
+    CHECK(edge(TIM_SR_CC1IF)==0x10000000u);
+    irq_enabled = 0;
+    CHECK(coil_drive_service(2) && irq_enabled && edge(TIM_SR_UIF)==0x1000);
     CHECK(edge(TIM_SR_CC1IF)==0x10000000u);
     for (unsigned ch=1; ch<4; ch++) CHECK(coil_drive_set(ch,true));
     for (unsigned i=0; i<RELAY_PULL_CYCLES; i++) {
@@ -66,6 +77,7 @@ int main(void)
     masked=1;
     coil_drive_stop();
     CHECK(masked && !timer.CR1 && !timer.DIER && pins.BSRR==0xf0000000u);
+    CHECK(coil_drive_service(100) && !timer.CR1 && !timer.DIER);
     CHECK(!edge(TIM_SR_UIF));
     return 0;
 }

@@ -159,6 +159,9 @@ int main(void)
         uint32_t now = HAL_GetTick();
 #ifdef RELAY_COIL_BENCH
         coil_poll(&card);
+        bool drive_ok = true;
+#else
+        bool drive_ok = coil_drive_service(now);
 #endif
         bool ready = bus(now);
         if (card.enter) enter_bootloader();
@@ -170,7 +173,7 @@ int main(void)
             relay_keys(&card, keys(), now);
             relay_save(&card, now);
             GPIOA->BSRR = 1u << (heartbeat_on(&heartbeat,now,ready) ? 7 : 23);
-            GPIOA->BSRR = 1u << ((!ready || card.storage_error) ? 6 : 22);
+            GPIOA->BSRR = 1u << ((!ready || card.storage_error || !drive_ok) ? 6 : 22);
             relay_alive = now;
         }
     }
